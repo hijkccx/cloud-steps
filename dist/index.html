@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#eee9e0">
+  <meta name="description" content="转动云桥，让不可能的道路在眼前相连。云阶，一款原创3D空间解谜小游戏。">
+  <title>云阶 · 回声庭院</title>
+  <link rel="icon" type="image/svg+xml" href="./icon.svg">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <svg class="svg-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+    <symbol id="i-logo" viewBox="0 0 32 32"><path d="m16 3 12 7-12 7L4 10zM4 16l12 7 12-7M4 22l12 7 12-7"/></symbol>
+    <symbol id="i-sound" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4zM15 8a6 6 0 0 1 0 8M18 5a10 10 0 0 1 0 14"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 2 8M3 4v6h6"/></symbol>
+    <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 4 2c-1 .7-1.5 1-1.5 2.5M12 16.5v.2"/></symbol>
+    <symbol id="i-rotate" viewBox="0 0 32 32"><path d="M26 14a10 10 0 1 0-3 10M26 6v8h-8"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-note" viewBox="0 0 24 24"><path d="M9 18V5l11-2v13M9 8l11-2"/><ellipse cx="5.5" cy="18.5" rx="3.5" ry="2.5"/><ellipse cx="16.5" cy="16.5" rx="3.5" ry="2.5"/></symbol>
+  </defs></svg>
+
+  <div class="sky-orb orb-one" aria-hidden="true"></div><div class="sky-orb orb-two" aria-hidden="true"></div>
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="云阶首页"><svg><use href="#i-logo"/></svg><span>云阶<small>CLOUD STEPS</small></span></a>
+    <div class="top-actions">
+      <span class="chapter-top">第一章 <i></i> 回声庭院</span>
+      <button id="help-button" class="icon-button" title="玩法提示" aria-label="玩法提示"><svg><use href="#i-help"/></svg></button>
+      <button id="audio-button" class="icon-button" title="音乐与音效" aria-label="音乐与音效" aria-expanded="false" aria-controls="audio-panel"><svg><use href="#i-sound"/></svg></button>
+      <button id="reset-button" class="icon-button" title="重新开始" aria-label="重新开始"><svg><use href="#i-reset"/></svg></button>
+    </div>
+  </header>
+
+  <main>
+    <div id="scene" role="application" aria-label="云阶3D庭院。点击道路行走，点击圆盘或下方按钮旋转桥梁。" tabindex="0"></div>
+    <section id="intro" class="intro" aria-labelledby="game-title">
+      <div class="eyebrow"><span></span> 一场关于视角的旅行</div>
+      <h1 id="game-title">云<span>阶</span></h1>
+      <p class="intro-english">A PATH THROUGH<br>THE CLOUDS.</p>
+      <p class="intro-copy">转动一座桥，<br>让远方成为脚下的路。</p>
+      <button id="start-button" class="primary-button">踏入云端 <svg><use href="#i-arrow"/></svg></button>
+      <span class="intro-note">原创 3D 空间解谜 · 第一章</span>
+    </section>
+
+    <aside id="chapter-panel" class="chapter-panel" aria-label="当前目标">
+      <span class="chapter-number">01 <span>/ THE ECHO GARDEN</span></span>
+      <h2>回声庭院</h2>
+      <p>换一个方向，<br>路就会出现。</p>
+      <div class="objective"><span class="tiny-diamond"></span> 走进对岸的光门</div>
+    </aside>
+
+    <div id="connection-status" class="connection-status"><span></span><span id="connection-text">等待云桥相连</span></div>
+    <div id="loading" class="loading"><span></span> 正在唤醒庭院…</div>
+    <div id="webgl-error" class="webgl-error" hidden>暂时无法打开 3D 画面。请使用支持 WebGL 的浏览器，并开启硬件加速后重新打开。</div>
+
+    <div id="controls" class="controls">
+      <p id="instruction" class="instruction">慢一点，让视线发现另一条路。</p>
+      <div class="control-row">
+        <span class="control-hint"><span class="mouse-dot"></span> 点击道路行走</span>
+        <button id="rotate-button" class="rotate-button" disabled aria-label="旋转云桥90度"><svg><use href="#i-rotate"/></svg><span>旋转云桥</span><small>90°</small></button>
+        <span class="control-hint"><span class="keycap">R</span> 也可按 R 旋转</span>
+      </div>
+    </div>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  </main>
+
+  <footer class="footer"><span><i class="footer-dot"></i> 给自己，一小段安静的时间。</span><span>拖动时光，不如转动视角 <span class="footer-mark">✧</span></span></footer>
+
+  <section id="audio-panel" class="audio-panel" aria-label="声音设置" hidden>
+    <div class="panel-heading"><span><svg><use href="#i-note"/></svg> 庭院的声音</span><button id="audio-close" class="small-close" aria-label="关闭声音设置"><svg><use href="#i-close"/></svg></button></div>
+    <label class="toggle-row">背景音乐 <input id="music-toggle" type="checkbox" role="switch"><span class="switch-track"></span></label>
+    <label class="toggle-row">交互音效 <input id="sfx-toggle" type="checkbox" role="switch"><span class="switch-track"></span></label>
+    <label class="volume-row" for="volume">音量 <span id="volume-value">55%</span></label><input id="volume" type="range" min="0" max="100" value="55" aria-label="总音量">
+    <p>原创合成旋律 · 轻轻听就好</p>
+  </section>
+
+  <dialog id="help-dialog" class="modal help-modal" aria-labelledby="help-title">
+    <button class="dialog-close small-close" data-close="help-dialog" aria-label="关闭玩法提示"><svg><use href="#i-close"/></svg></button>
+    <div class="modal-eyebrow">A DIFFERENT PERSPECTIVE</div><h2 id="help-title">路，在视线相交的地方</h2>
+    <ol><li><b>轻点道路</b><span>小旅人会自动沿着连通的路行走。</span></li><li><b>转动云桥</b><span>点击圆形机关或下方按钮，每次转动 90°。朝向正确时，桥与对岸会在视线中相接。</span></li><li><b>走向光门</b><span>点击对岸的道路或光门，让小旅人走过去。</span></li></ol>
+    <p class="modal-note">行走中无法转动机关；停在桥上时，先走到两端的平台。</p><button class="primary-button" data-close="help-dialog">我明白了 <svg><use href="#i-arrow"/></svg></button>
+  </dialog>
+
+  <dialog id="win-dialog" class="modal win-modal" aria-labelledby="win-title">
+    <div class="win-emblem">✧</div><div class="modal-eyebrow">CHAPTER COMPLETE</div><h2 id="win-title">原来，路一直都在。</h2><p>你走过了回声庭院。<br>也让两个遥远的世界，轻轻相连。</p>
+    <div class="win-stats"><div><strong id="win-steps">13</strong><span>段旅程</span></div><div><strong id="win-rotations">1</strong><span>次转动</span></div></div>
+    <button id="replay-button" class="primary-button">再走一次 <svg><use href="#i-reset"/></svg></button><button id="stay-button" class="text-button">留在庭院看看</button>
+  </dialog>
+  <noscript><p class="webgl-error">这个游戏需要开启 JavaScript。</p></noscript>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>
