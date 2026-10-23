@@ -36,6 +36,7 @@ node server.mjs
 - `dist/main.js`：3D 场景、触摸和鼠标交互、角色及机关动画。
 - `dist/level.js`：道路节点、寻路、机关状态与通关判断。
 - `dist/audio.js`：程序合成音乐、音效及声音设置。
+- `dist/seam.js`：桥头统一截面与角色过缝的视觉深度修正。
 - `dist/vendor/`：随游戏提供的 Three.js 与许可文件。
 - `server.mjs`：本地静态服务器。
 - `tests/level.test.mjs`：关卡逻辑检查，运行 `npm test`。
@@ -43,6 +44,7 @@ node server.mjs
 - `scripts/standalone.mjs`：将当前源码重新打包为 `云阶.html`，运行 `npm run standalone`。
 - `tests/browser.mjs`：在本地服务器运行时检查实际浏览器交互，运行 `npm run test:browser`。
 - `tests/standalone.mjs`：禁止网络请求后，检查单文件版能否实际通关，运行 `npm run test:offline`。
+- `tests/seam-browser.mjs`：检查接缝端面、角色正反过缝并生成关键画面，运行 `node tests/seam-browser.mjs`（需要先启动本地服务器）。
 
 浏览器检查需要本机 Chrome；可用 `CHROME_PATH` 环境变量指定程序路径。
 - `scripts/standalone.mjs`：将现有源码打包为根目录的 `云阶.html`，运行 `node scripts/standalone.mjs`。修改开发源码后需重新生成单文件。

@@ -6,7 +6,7 @@
   "description": "云阶：原创等距视角与空间错觉建筑解谜游戏",
   "scripts": {
     "start": "node server.mjs",
-    "test": "node --test tests/level.test.mjs",
+    "test": "node --test tests/level.test.mjs tests/seam.test.mjs",
     "vendor": "node scripts/vendor.mjs",
     "standalone": "node scripts/standalone.mjs",
     "test:browser": "node tests/browser.mjs",

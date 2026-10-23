@@ -5,8 +5,8 @@ import { fileURLToPath } from 'node:url';
 const project = new URL('../', import.meta.url);
 const dist = new URL('../dist/', import.meta.url);
 const read = name => readFile(new URL(name, dist), 'utf8');
-const [index, css, mainSource, audio, level, threeSource, threeCore, icon, license] = await Promise.all([
-  read('index.html'), read('style.css'), read('main.js'), read('audio.js'), read('level.js'),
+const [index, css, mainSource, audio, level, seam, threeSource, threeCore, icon, license] = await Promise.all([
+  read('index.html'), read('style.css'), read('main.js'), read('audio.js'), read('level.js'), read('seam.js'),
   read('vendor/three.module.js'), read('vendor/three.core.js'), read('icon.svg'), read('vendor/THREE-LICENSE.txt'),
 ]);
 
@@ -19,6 +19,7 @@ const three = replaceRequired(threeSource, "'./three.core.js'", "'cloud-three-co
 let main = replaceRequired(mainSource, "'./vendor/three.module.js'", "'cloud-three'", 'game Three.js import');
 main = replaceRequired(main, "'./level.js'", "'cloud-level'", 'game level import');
 main = replaceRequired(main, "'./audio.js'", "'cloud-audio'", 'game audio import');
+main = replaceRequired(main, "'./seam.js'", "'cloud-seam'", 'game seam import');
 
 const moduleURL = source => `data:text/javascript;base64,${Buffer.from(source, 'utf8').toString('base64')}`;
 const imports = {
@@ -26,6 +27,7 @@ const imports = {
   'cloud-three': moduleURL(three),
   'cloud-level': moduleURL(level),
   'cloud-audio': moduleURL(audio),
+  'cloud-seam': moduleURL(seam),
 };
 const iconURL = `data:image/svg+xml;base64,${Buffer.from(icon, 'utf8').toString('base64')}`;
 // Keep HTML parsers from treating an accidental closing tag in a future source

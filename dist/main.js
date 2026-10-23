@@ -1,6 +1,7 @@
 import * as THREE from './vendor/three.module.js';
 import { LEVEL, GameState, findPath } from './level.js';
 import { AudioEngine } from './audio.js';
+import { DECK_PROFILE, illusionOffset } from './seam.js';
 
 const $ = id => document.getElementById(id);
 const state = new GameState();
@@ -12,8 +13,11 @@ const pickables = [];
 const floaters = [];
 const bridgePicks = [];
 const routeMarkers = new Map();
-const temp = new THREE.Vector3();
-let renderer, camera, character, bridge, halo, portalLight;
+const actorPosition = new THREE.Vector3();
+const actorOffset = new THREE.Vector3();
+const seamEnds = { bridge: null, landing: null };
+const joinFaces = [];
+let renderer, camera, character, bridge, halo, portalLight, contactShadow;
 let movement = null, rotation = null, clock = 0, last = 0;
 let toastTimer, winTimer, winPending = false, ready = false, hoverNode = null;
 const materials = {};
@@ -31,6 +35,17 @@ function mesh(geometry, mat, parent = scene) {
 function box(w, h, d, x, y, z, color = palette.ivory, parent = scene) {
   const object = mesh(new THREE.BoxGeometry(w, h, d), material(color), parent);
   object.position.set(x, y, z); return object;
+}
+function roadSlab(w,d,x,top,z,skinColor,bodyColor,parent=scene){
+  const {skin,body}=DECK_PROFILE;
+  return {
+    skin:box(w,skin,d,x,top-skin/2,z,skinColor,parent),
+    body:box(w,body,d,x,top-skin-body/2,z,bodyColor,parent),
+  };
+}
+function joiningFace(object,index){
+  const solid=object.material,open=solid.clone();open.visible=false;
+  object.material=Array(6).fill(solid);joinFaces.push({object,index,solid,open});
 }
 function cylinder(rt, rb, h, x, y, z, color, parent = scene, segments = 40) {
   const object = mesh(new THREE.CylinderGeometry(rt, rb, h, segments), material(color), parent);
@@ -117,17 +132,17 @@ function buildGarden() {
   for(let i=0;i<5;i++) box(.025,.13+i%2*.06,.04,-6+.07*i,.87,1.15,palette.teal);
 
   // Stable hub with a bridge rotating around its centre.
-  cylinder(.79,.79,.23,-1,1.285,1,palette.ivory);
+  cylinder(.79,.79,.23,-1,1.275,1,palette.ivory);
   cylinder(.87,.76,.10,-1,1.12,1,palette.teal);
   cylinder(.29,.39,1.65,-1,.25,1,palette.ivory);
   cylinder(.46,.31,.18,-1,-.62,1,palette.mint);
   torus(.68,.022,-1,1.414,1,palette.brass);
   bridge = new THREE.Group(); bridge.position.set(-1,1.4,1); scene.add(bridge);
-  box(3.08,.24,.80,1.5,-.13,0,palette.teal,bridge);
-  box(3.08,.055,.86,1.5,-.008,0,palette.mint,bridge);
-  for(const z of [-.405,.405]) box(3.08,.045,.025,1.5,.026,z,palette.brass,bridge);
-  for(let i=1;i<=6;i++) dot(i*.46,.03,0,.035,bridge,0xdfdcc0);
-  box(.25,.38,.90,2.89,-.12,0,palette.ivory,bridge);
+  const {width,trimWidth}=DECK_PROFILE;
+  roadSlab(2.76,width,1.38,0,0,palette.mint,palette.teal,bridge);
+  seamEnds.bridge=roadSlab(.24,width,2.88,0,0,palette.pale,palette.teal,bridge);
+  for(const z of [-(width-trimWidth)/2,(width-trimWidth)/2])box(3,.004,trimWidth,1.5,0,z,palette.brass,bridge);
+  for(let i=1;i<=6;i++) dot(i*.46,0,0,.035,bridge,0xdfdcc0);
   // The turning handle is separate from the walkable hub.
   const handle = new THREE.Group(); handle.position.set(-1,1.4,1.77); scene.add(handle);
   cylinder(.055,.08,.42,0,.2,0,palette.brass,handle,12);
@@ -136,22 +151,25 @@ function buildGarden() {
   const handlePick = mesh(new THREE.SphereGeometry(.30,12,8), new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}),handle);
   handlePick.position.y = .30; handlePick.castShadow=false;handlePick.userData.action='rotate';pickables.push(handlePick);
 
-  // The far platform is displaced along (1,1,1). Its first road node projects
-  // exactly onto the end of the bridge, while remaining 3.81 units away in 3D.
-  box(1.12,.25,3.1,1.2,3.475,-.85,palette.pale);
-  box(4.35,.25,1.12,2.98,3.475,-2,palette.pale);
-  box(1.04,.13,3.02,1.2,3.29,-.85,palette.mint);
-  box(4.28,.13,1.04,2.98,3.29,-2,palette.mint);
+  // Match the complete end sections, not just their centre points. The front
+  // edge is exactly landing.z; the narrow entry widens only after the seam.
+  seamEnds.landing=roadSlab(width,.85,1.2,3.6,-.225,palette.pale,palette.teal);
+  // Joined decks have no exposed end walls across the walking surface.
+  // BoxGeometry face slots: +x=0 (bridge tip), +z=4 (landing entrance).
+  for(const layer of ['skin','body']){joiningFace(seamEnds.bridge[layer],0);joiningFace(seamEnds.landing[layer],4);}
+  for(const x of [1.2-(width-trimWidth)/2,1.2+(width-trimWidth)/2])box(trimWidth,.004,.85,x,3.6,-.225,palette.brass);
+  roadSlab(1.12,1.91,1.2,3.6,-1.605,palette.pale,palette.mint);
+  roadSlab(4.35,1.12,2.98,3.6,-2,palette.pale,palette.mint);
   // Slim tall supports and arch details preserve an airy silhouette.
   for (const z of [-.30,-1.95]) {
-    cylinder(.16,.21,3.55,1.2,1.45,z,palette.ivory);
-    cylinder(.27,.23,.13,1.2,3.17,z,palette.pale);
+    cylinder(.16,.21,3.66,1.2,1.51,z,palette.ivory);
+    cylinder(.27,.23,.13,1.2,3.275,z,palette.pale);
     cylinder(.24,.29,.12,1.2,-.34,z,palette.mint);
   }
   for (const x of [2.35,4.50]) {
-    cylinder(.20,.25,3.6,x,1.43,-2,palette.ivory);
-    cylinder(.30,.27,.13,x,3.17,-2,palette.pale);
-    cylinder(.29,.34,.15,x,-.43,-2,palette.mint);
+    cylinder(.20,.25,3.68,x,1.50,-2,palette.ivory);
+    cylinder(.30,.27,.13,x,3.275,-2,palette.pale);
+    cylinder(.29,.34,.16,x,-.42,-2,palette.mint);
   }
   addArch(3.43,.15,-2.02,2.0,2.87,palette.ivory);
   box(4.7,.15,1.5,3.0,-.54,-2,palette.ivory);
@@ -211,7 +229,13 @@ function buildCharacter() {
   }
   cylinder(.025,.025,.22,.25,.44,.08,palette.brass,character,8);
   const lantern=sphere(.065,.25,.34,.08,0xefc98c,character,1);lantern.material=material(0xe7c38a,{emissive:0xf1bd69,emissiveIntensity:.35});
-  character.position.copy(world(LEVEL.start));character.rotation.y=Math.PI/4;
+  // A continuous contact shadow avoids directional-shadow jumps while the
+  // character changes depth along the optical connection.
+  character.traverse(object=>{if(object.isMesh)object.castShadow=false;});
+  actorPosition.copy(world(LEVEL.start));character.rotation.y=Math.PI/4;
+  contactShadow=mesh(new THREE.CircleGeometry(.22,32),new THREE.MeshBasicMaterial({color:0x52695b,transparent:true,opacity:.12,depthWrite:false,side:THREE.DoubleSide}));
+  contactShadow.rotation.x=-Math.PI/2;contactShadow.castShadow=false;contactShadow.renderOrder=1;
+  updateActorPose();
   halo=mesh(new THREE.RingGeometry(.25,.29,48),new THREE.MeshBasicMaterial({color:0xa6b78a,transparent:true,opacity:.6,side:THREE.DoubleSide,depthWrite:false}));
   halo.rotation.x=-Math.PI/2;halo.position.copy(world(LEVEL.start));halo.position.y+=.025;
   halo.castShadow=false;
@@ -249,6 +273,39 @@ function screenPosition(id){
   const p=world(id);if(id==='goal')p.y+=.5;p.project(camera);
   const r=host.getBoundingClientRect();return{x:r.left+(p.x+1)*r.width/2,y:r.top+(1-p.y)*r.height/2};
 }
+function updateActorPose(){
+  if(!character)return;
+  const shift=illusionOffset(actorPosition,LEVEL.nodes.seam,LEVEL.nodes.landing,state.orientation===1&&!state.rotating);
+  actorOffset.set(shift.x,shift.y,shift.z);
+  character.position.copy(actorPosition).add(actorOffset);
+  contactShadow.position.copy(character.position);contactShadow.position.y+=.008;
+}
+function projectedPoint(point){
+  const p=point.clone().project(camera),r=host.getBoundingClientRect();return{x:r.left+(p.x+1)*r.width/2,y:r.top+(1-p.y)*r.height/2};
+}
+function endFace(mesh,axis){
+  mesh.geometry.computeBoundingBox();const b=mesh.geometry.boundingBox,lateral=axis==='x'?'z':'x',points=[];
+  for(const y of [b.min.y,b.max.y])for(const side of [b.min[lateral],b.max[lateral]]){
+    const p=new THREE.Vector3();p[axis]=b.max[axis];p.y=y;p[lateral]=side;points.push(p.applyMatrix4(mesh.matrixWorld));
+  }
+  return points;
+}
+function seamBoundaryError(){
+  if(state.orientation!==1||state.rotating)return null;
+  scene.updateMatrixWorld(true);let error=0;
+  for(const layer of ['skin','body']){
+    const a=endFace(seamEnds.bridge[layer],'x'),b=endFace(seamEnds.landing[layer],'z');
+    for(let i=0;i<a.length;i++){const p=projectedPoint(a[i]),q=projectedPoint(b[i]);error=Math.max(error,Math.hypot(p.x-q.x,p.y-q.y));}
+  }
+  return error;
+}
+function junctionTarget(id){
+  if(!LEVEL.illusionPair.includes(id)||state.orientation!==1)return id;
+  if(state.position==='seam')return'landing';
+  if(state.position==='landing')return'seam';
+  const near=findPath(state.position,'seam',state.orientation),far=findPath(state.position,'landing',state.orientation);
+  return near&&far&&near.length<far.length?'seam':'landing';
+}
 const raycaster=new THREE.Raycaster();
 const pointer=new THREE.Vector2();
 function pick(event){
@@ -258,15 +315,15 @@ function pick(event){
   const hits=raycaster.intersectObjects(objects,false);
   if(hits.length){
     const hit=hits[0],data=hit.object.userData;
-    if(data.edge){const [a,b]=data.edge;return{nodeId:hit.point.distanceTo(world(a))<hit.point.distanceTo(world(b))?a:b};}
-    return data;
+    if(data.edge){const [a,b]=data.edge;return{nodeId:junctionTarget(hit.point.distanceTo(world(a))<hit.point.distanceTo(world(b))?a:b)};}
+    return data.nodeId?{nodeId:junctionTarget(data.nodeId)}:data;
   }
   // Forgiving touch target around visible road nodes, using the same projection.
   let nearest=null,dist=event.pointerType==='touch'?30:19;
   for(const id of Object.keys(LEVEL.nodes)){
     if(LEVEL.bridgeNodeIds.includes(id)&&(state.orientation!==1||state.rotating))continue;
     const point=screenPosition(id),d=Math.hypot(point.x-event.clientX,point.y-event.clientY);
-    if(d<dist){dist=d;nearest={nodeId:id};}
+    if(d<dist){dist=d;nearest={nodeId:junctionTarget(id)};}
   }
   return nearest;
 }
@@ -289,6 +346,7 @@ function toast(message){
 function updateUI(){
   $('rotate-button').disabled=!ready||!state.canRotate();
   const connected=state.orientation===1&&!state.rotating;
+  for(const face of joinFaces)face.object.material[face.index]=connected?face.open:face.solid;
   $('connection-status').classList.toggle('connected',connected);
   $('connection-text').textContent=state.rotating?'云桥正在转动…':connected?'视线相交 · 道路已连通':'等待云桥相连';
   if(state.won)$('instruction').textContent='愿下一次转身，也能遇见一条新路。';
@@ -320,7 +378,9 @@ function moveTo(target){
   }
   if(path.length===1){audio.play('tap');return;}
   movement={queue:path.slice(1),fromId:state.position,elapsed:0,segment:null};
-  halo.position.copy(world(target));halo.position.y+=.025;halo.visible=true;
+  halo.position.copy(world(target));
+  const targetShift=illusionOffset(halo.position,LEVEL.nodes.seam,LEVEL.nodes.landing,state.orientation===1);
+  halo.position.add(new THREE.Vector3(targetShift.x,targetShift.y,targetShift.z));halo.position.y+=.025;halo.visible=true;
   advanceSegment();updateUI();
 }
 function advanceSegment(){
@@ -329,7 +389,7 @@ function advanceSegment(){
   const next=movement.queue[0],from=state.position;
   const illusion=LEVEL.illusionPair.includes(from)&&LEVEL.illusionPair.includes(next);
   if(illusion){
-    character.position.copy(world(next));state.arrive(next);movement.queue.shift();
+    actorPosition.copy(world(next));state.arrive(next);movement.queue.shift();
     // Translation along the camera axis keeps every vertex in the same screen
     // position. No visible flight through the physical gap is drawn.
     advanceSegment();return;
@@ -351,7 +411,7 @@ function openWinWhenReady(){
 function reset(){
   clearTimeout(winTimer);winPending=false;movement=null;rotation=null;state.reset();
   if(bridge)bridge.rotation.y=0;
-  if(character){character.position.copy(world(LEVEL.start));character.rotation.y=Math.PI/4;character.userData.legs.forEach(leg=>leg.rotation.x=0);}
+  if(character){actorPosition.copy(world(LEVEL.start));updateActorPose();character.rotation.y=Math.PI/4;character.userData.legs.forEach(leg=>leg.rotation.x=0);}
   if(halo){halo.position.copy(world(LEVEL.start));halo.position.y+=.025;halo.visible=true;}
   if($('win-dialog').open)$('win-dialog').close();document.body.classList.remove('won');
   audio.play('tap');updateUI();toast('庭院已回到初见时的模样。');
@@ -364,10 +424,10 @@ function animate(dt){
   }
   if(movement?.segment){
     movement.elapsed+=dt;const seg=movement.segment,t=Math.min(1,movement.elapsed/seg.duration);
-    character.position.lerpVectors(seg.from,seg.to,t);character.position.y+=Math.sin(t*Math.PI*4)*.018;
+    actorPosition.lerpVectors(seg.from,seg.to,t);actorPosition.y+=Math.sin(t*Math.PI*4)*.018;
     const stride=Math.sin(clock*17);character.userData.legs[0].rotation.x=stride*.30;character.userData.legs[1].rotation.x=-stride*.30;
     if(t>=1){
-      character.position.copy(seg.to);state.arrive(seg.id);movement.queue.shift();audio.play('step');
+      actorPosition.copy(seg.to);state.arrive(seg.id);movement.queue.shift();audio.play('step');
       character.userData.legs.forEach(leg=>leg.rotation.x=0);
       if(state.won){movement=null;halo.visible=false;showWin();}else{advanceSegment();updateUI();}
     }
@@ -383,7 +443,7 @@ function animate(dt){
 }
 function frame(time){
   const dt=Math.min(.05,last?(time-last)/1000:0);last=time;
-  if(!document.hidden){clock+=dt;if(!$('help-dialog').open)animate(dt);renderer.render(scene,camera);}
+  if(!document.hidden){clock+=dt;if(!$('help-dialog').open)animate(dt);updateActorPose();renderer.render(scene,camera);}
   requestAnimationFrame(frame);
 }
 
@@ -427,5 +487,6 @@ Object.defineProperty(window,'cloudSteps',{value:Object.freeze({
   projectNode:id=>Object.hasOwn(LEVEL.nodes,id)&&ready?screenPosition(id):null,
   get ready(){return ready;},
   get sound(){return {...audio.settings};},
-  get renderInfo(){return renderer?{calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,webgl:renderer.capabilities.isWebGL2,camera:'OrthographicCamera',projectionSeamPixels:ready?(()=>{const a=screenPosition('seam'),b=screenPosition('landing');return Math.hypot(a.x-b.x,a.y-b.y);})():null}:null;}
+  get actorPose(){return ready?{logical:actorPosition.clone(),visual:character.position.clone(),depthOffset:actorOffset.clone()}:null;},
+  get renderInfo(){return renderer?{calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,webgl:renderer.capabilities.isWebGL2,camera:'OrthographicCamera',seamBoundaryPixels:ready?seamBoundaryError():null,projectionSeamPixels:ready?(()=>{const a=screenPosition('seam'),b=screenPosition('landing');return Math.hypot(a.x-b.x,a.y-b.y);})():null}:null;}
 }),writable:false});
