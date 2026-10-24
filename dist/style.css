@@ -23,3 +23,74 @@ body:not(.playing) .mechanism-markers{visibility:hidden}.mechanism-markers{posit
 @media(max-height:670px){.topbar{height:76px}#scene{top:77px;bottom:112px}.intro{top:105px}.intro h1{font-size:66px;margin:16px 0 11px}.intro-english{font-size:10px}.intro-copy{margin:17px 0 20px;font-size:11px}.intro-note{font-size:7px}.chapter-panel{top:95px;bottom:86px}.journal-heading{gap:10px}.chapter-number{font-size:28px}.chapter-panel h2{font-size:23px;margin:13px 0 8px}.chapter-intro{display:none}.objective{margin-top:17px;padding-top:15px}.objective p{font-size:9px}.journal-status{margin-top:13px}.journal-row{min-height:29px}.journal-divider{margin:6px 0}.hint-area{margin-top:15px}.journal-footnote{margin-top:13px}.controls{bottom:34px}.instruction{font-size:10px;margin-bottom:12px}.rotate-button{padding:8px 16px}.footer{bottom:11px;font-size:7px}.connection-status{bottom:113px}.toast{bottom:131px}.mechanism-panel{top:95px;max-height:calc(100% - 225px)}.mechanism-panel h2{font-size:21px;margin:11px 0 9px}.mechanism-panel>p{margin-bottom:16px}.mechanism-panel-foot{margin-top:18px}.audio-panel{top:70px}.modal{padding:30px 35px}.help-modal ol{margin-top:20px}.help-modal li{padding-bottom:13px}.modal h2{font-size:22px}.win-emblem{font-size:52px;margin-bottom:12px}.win-stats{margin:23px 0}}
 @media(max-width:899px){.desktop-note{display:block;position:fixed;z-index:30;bottom:6px;left:50%;transform:translateX(-50%);margin:0;padding:8px 15px;border:1px solid #c9cbb5;background:#f8f5e8f2;box-shadow:0 5px 25px #65725b15;border-radius:5px;font-size:10px;white-space:nowrap;color:#8c9279}.footer{display:none}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;animation:none!important}}
+
+/* Folded Perspectives: the three view buttons describe directions, not regions. */
+.view-nav{gap:2px}
+.view-nav button{height:32px;padding:0 10px}
+.view-label{font-size:8px;letter-spacing:1.4px;padding-right:7px}
+.view-index{font-family:Georgia,serif;font-size:10px;color:#a58b60;opacity:.85}
+.view-nav button.active .view-index,.view-nav button[aria-pressed=true] .view-index{color:inherit}
+.view-nav button:disabled{opacity:.4;background:transparent;box-shadow:none}
+.view-nav button.active:disabled,.view-nav button[aria-pressed=true]:disabled{opacity:.72;background:#7c9b8a;color:#fff9e9}
+.top-actions{gap:7px}
+.icon-button:disabled{opacity:.33;transform:none;background:#faf8f033}
+body:not(.playing) #undo-button{visibility:hidden}
+.intro-english{letter-spacing:3.4px;font-size:13px;line-height:1.65}
+.intro-copy{color:#74877b}
+.intro .primary-button{gap:18px;padding-left:19px;padding-right:18px}
+.chapter-panel h2{letter-spacing:3px}
+.chapter-intro{color:#7e9182}
+.objective h3{color:#607e69}
+.objective p{color:#7c8e7b}
+.journal-row{min-height:35px;gap:8px}
+.status-name{color:#7d927f}
+.status-value{font-size:10px;max-width:117px;color:#7b907e;letter-spacing:.2px;line-height:1.6}
+.journal-row.complete .status-value{color:#5f8b72}
+.hint-text{font-size:11px;line-height:1.95;color:#6d856a}
+.hint-button{color:#758e73}
+.mechanism-panel>p{color:#758a76}
+.mechanism-options button{color:#657f69}
+.mechanism-options button:disabled.active{opacity:.7}
+.mechanism-marker[data-kind=stone] .marker-symbol{color:#ae925d}
+.mechanism-marker[data-kind=rings] .marker-symbol{color:#879d90}
+.mechanism-marker[data-kind=view] .marker-symbol{color:#ab8c80}
+.mechanism-marker[data-kind=latch] .marker-symbol{color:#9c9576}
+.mechanism-marker:hover .marker-symbol,.mechanism-marker.active .marker-symbol{color:inherit}
+.connection-status{font-size:10px;letter-spacing:.35px;max-width:calc(100% - 310px);text-align:right;line-height:1.8}
+.control-row{gap:15px}
+.control-hint{color:#819580}
+.control-hint.perspective-hint{gap:5px}
+.control-hint.undo-hint{display:flex}
+.controls .instruction{color:#7a907e}
+.help-modal li span{color:#748771}
+.help-modal .modal-note{color:#7c8f78;line-height:2.4}
+.help-modal{max-width:600px}
+.win-modal{max-width:540px}
+.win-stats{gap:24px}
+
+@media(max-width:1180px){
+  .topbar{gap:12px;padding-left:22px;padding-right:22px}
+  .brand{width:119px}
+  .brand>span{font-size:19px;letter-spacing:4px}
+  .brand small{font-size:6px;letter-spacing:2px}
+  .brand>svg{width:29px;height:29px}
+  .view-nav button{padding:0 9px;font-size:10px;gap:5px}
+  .view-nav .follow-button{padding:0 9px}
+  .view-nav .nav-divider{margin:0 2px}
+  .top-actions{gap:6px}
+  .top-actions .icon-button{width:35px;height:35px}
+  .control-row{gap:12px}
+  .control-hint.undo-hint{display:flex}
+  .connection-status{max-width:calc(100% - 275px)}
+  .mechanism-panel{right:22px;width:252px;padding:15px 19px 17px}
+  .mechanism-panel h2{font-size:21px;letter-spacing:2px}
+}
+@media(max-height:670px){
+  .journal-row{min-height:30px}
+  .hint-text{font-size:10px;padding:9px 10px}
+  .help-modal li{padding-bottom:12px}
+  .help-modal li span{font-size:10px;line-height:1.85}
+  .help-modal ol{margin-top:18px}
+  .help-modal .modal-note{font-size:9px;padding-top:12px}
+  .modal .primary-button{margin-top:18px}
+}

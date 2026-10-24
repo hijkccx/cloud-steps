@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#eee9e0">
-  <meta name="description" content="在旋桥、升降台与滑动回廊之间寻找道路，唤醒日月双印。云阶，一款原创3D空间解谜游戏。">
-  <title>云阶 · 双印回廊</title>
+  <meta name="description" content="在三个观察方向之间发现跨越高差的道路，让双层旋桥与石像机关共同唤醒折影之塔。云阶，一款原创3D空间解谜游戏。">
+  <title>云阶 · 折影之塔</title>
   <link rel="icon" type="image/svg+xml" href="./icon.svg">
   <link rel="stylesheet" href="./style.css">
 </head>
@@ -25,21 +25,25 @@
     <symbol id="i-path" viewBox="0 0 24 24"><path d="M5 19v-6a4 4 0 0 1 4-4h7M13 5l4 4-4 4M3 19h4"/></symbol>
     <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="2.5"/></symbol>
     <symbol id="i-spark" viewBox="0 0 24 24"><path d="m12 3 2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2Z"/></symbol>
+    <symbol id="i-undo" viewBox="0 0 24 24"><path d="m9 5-6 5 6 5M3 10h10a7 7 0 0 1 7 7v2"/></symbol>
+    <symbol id="i-stone" viewBox="0 0 24 24"><path d="m7 21-2-9 3-8h8l3 8-2 9zM5 12h14M8 4l4 8 4-8M12 12v9"/></symbol>
+    <symbol id="i-gate" viewBox="0 0 24 24"><path d="M5 21V10a7 7 0 0 1 14 0v11M8 21V10a4 4 0 0 1 8 0v11M3 21h18M10 14h4"/></symbol>
   </defs></svg>
 
   <div class="sky-orb orb-one" aria-hidden="true"></div><div class="sky-orb orb-two" aria-hidden="true"></div>
   <header class="topbar">
     <a class="brand" href="./" aria-label="云阶首页"><svg><use href="#i-logo"/></svg><span>云阶<small>CLOUD STEPS</small></span></a>
-    <nav class="view-nav" aria-label="观察庭院">
-      <span class="view-label">视角</span>
-      <button type="button" data-view="entry" class="active" aria-pressed="true"><kbd>1</kbd> 云桥</button>
-      <button type="button" data-view="garden" aria-pressed="false"><kbd>2</kbd> 庭院</button>
-      <button type="button" data-view="gallery" aria-pressed="false"><kbd>3</kbd> 回廊</button>
-      <button type="button" data-view="overview" aria-pressed="false"><kbd>0</kbd> 全景</button>
+    <nav class="view-nav" aria-label="折影之塔的观察方向">
+      <span class="view-label">观察方向</span>
+      <button type="button" data-view="0" class="active" aria-pressed="true" title="从东南观察；走到观景台后可以切换"><span class="view-index">Ⅰ</span> 东南</button>
+      <button type="button" data-view="1" aria-pressed="false" title="从西南观察；走到观景台后可以切换"><span class="view-index">Ⅱ</span> 西南</button>
+      <button type="button" data-view="2" aria-pressed="false" title="从东北观察；走到观景台后可以切换"><span class="view-index">Ⅲ</span> 东北</button>
       <span class="nav-divider" aria-hidden="true"></span>
-      <button id="camera-follow" type="button" class="follow-button" aria-pressed="true" title="跟随旅人（F）"><svg><use href="#i-eye"/></svg><span>跟随旅人</span></button>
+      <button id="overview-button" type="button" aria-pressed="false" title="查看全塔，不改变观察方向（0）"><kbd>0</kbd> 全景</button>
+      <button id="camera-follow" type="button" class="follow-button" aria-pressed="true" title="跟随旅人（F）"><svg><use href="#i-eye"/></svg><span>跟随</span></button>
     </nav>
     <div class="top-actions">
+      <button id="undo-button" class="icon-button" title="撤销上一步（Z）" aria-label="撤销上一步" disabled><svg><use href="#i-undo"/></svg></button>
       <button id="help-button" class="icon-button" title="玩法与快捷键" aria-label="玩法与快捷键"><svg><use href="#i-help"/></svg></button>
       <button id="audio-button" class="icon-button" title="音乐与音效" aria-label="音乐与音效" aria-expanded="false" aria-controls="audio-panel"><svg><use href="#i-sound"/></svg></button>
       <button id="reset-button" class="icon-button" title="重新开始" aria-label="重新开始"><svg><use href="#i-reset"/></svg></button>
@@ -47,48 +51,48 @@
   </header>
 
   <main>
-    <div id="scene" role="application" aria-label="云阶3D庭院。鼠标点击道路行走，点击建筑旁的机关符号操作机关。" tabindex="0"></div>
-    <div id="mechanism-markers" class="mechanism-markers" aria-label="庭院中的机关"></div>
+    <div id="scene" role="application" aria-label="折影之塔3D场景。鼠标点击道路行走，走近机关操作。在观景台切换观察方向，寻找相接的金边桥头。" tabindex="0"></div>
+    <div id="mechanism-markers" class="mechanism-markers" aria-label="塔中的机关"></div>
 
     <section id="intro" class="intro" aria-labelledby="game-title">
-      <div class="eyebrow"><span></span> 一场关于视角的旅行</div>
+      <div class="eyebrow"><span></span> 道路，藏在目光之间</div>
       <h1 id="game-title">云<span>阶</span></h1>
-      <p class="intro-english">THE GALLERY<br>OF SUN &amp; MOON.</p>
-      <p class="intro-copy">让石像唤醒沉睡的机关，<br>在高低错落的回廊之间，<br>找回光门遗落的两枚印记。</p>
-      <button id="start-button" class="primary-button">踏入庭院 <svg><use href="#i-arrow"/></svg></button>
-      <span class="intro-note">原创 3D 空间解谜 · 双印回廊</span>
+      <p class="intro-english">FOLDED<br>PERSPECTIVES.</p>
+      <p class="intro-copy">高处的门，始终在眼前。<br>换一个方向看这座塔，<br>让远近，折成同一条路。</p>
+      <button id="start-button" class="primary-button">走进折影之塔 <svg><use href="#i-arrow"/></svg></button>
+      <span class="intro-note">原创 3D 空间解谜 · 折影之塔</span>
     </section>
 
     <aside id="chapter-panel" class="chapter-panel" aria-label="探索日志">
-      <div class="journal-heading"><span class="chapter-number">01</span><span>THE ECHO GARDEN<br><b>探索日志</b></span></div>
-      <h2>双印回廊</h2>
-      <p class="chapter-intro">日与月各守一条归路。<br>让沉睡的庭院再次流动。</p>
+      <div class="journal-heading"><span class="chapter-number">02</span><span>FOLDED PERSPECTIVES<br><b>探索日志</b></span></div>
+      <h2>折影之塔</h2>
+      <p class="chapter-intro">一座塔，三种目光。<br>经过的地方，还藏着归路。</p>
       <section class="objective" aria-live="polite" aria-atomic="true">
         <span class="section-label"><i></i> 此刻的方向</span>
-        <h3 id="objective-title">踏上庭院的道路</h3>
-        <p id="objective-detail">观察建筑旁的机关符号，寻找通往回廊的路。</p>
+        <h3 id="objective-title">先让云桥接向塔楼</h3>
+        <p id="objective-detail">让桥头的金边在目光中相接，沿道路进入塔楼。</p>
       </section>
-      <div class="journal-status" aria-label="庭院进度">
-        <div class="journal-row"><span class="status-icon sun-icon"><svg><use href="#i-sun"/></svg></span><span class="status-name">日之印</span><span id="sun-status" class="status-value">未寻得</span></div>
-        <div class="journal-row"><span class="status-icon moon-icon"><svg><use href="#i-moon"/></svg></span><span class="status-name">月之印</span><span id="moon-status" class="status-value">未寻得</span></div>
+      <div class="journal-status" aria-label="塔楼机关状态">
+        <div class="journal-row"><span class="status-icon"><svg><use href="#i-eye"/></svg></span><span class="status-name">目光</span><span id="view-status" class="status-value">Ⅰ · 东南</span></div>
+        <div class="journal-row"><span class="status-icon"><svg><use href="#i-rotate"/></svg></span><span class="status-name">双桥</span><span id="ring-status" class="status-value">第三档</span></div>
         <div class="journal-divider"></div>
-        <div class="journal-row"><span class="status-icon"><svg><use href="#i-power"/></svg></span><span class="status-name">供能</span><span id="power-status" class="status-value">A · 升降台</span></div>
-        <div class="journal-row"><span class="status-icon"><svg><use href="#i-path"/></svg></span><span class="status-name">捷径</span><span id="shortcut-status" class="status-value">尚未开启</span></div>
+        <div class="journal-row"><span class="status-icon"><svg><use href="#i-stone"/></svg></span><span class="status-name">石像</span><span id="stone-status" class="status-value">塔下停泊</span></div>
+        <div class="journal-row"><span class="status-icon"><svg><use href="#i-gate"/></svg></span><span class="status-name">西门</span><span id="gate-status" class="status-value">尚未开启</span></div>
       </div>
       <div class="hint-area"><button id="hint-button" class="hint-button" type="button" aria-controls="hint-text"><svg><use href="#i-spark"/></svg> 听一条线索 <span>＋</span></button><p id="hint-text" class="hint-text" role="status" hidden></p></div>
-      <div class="journal-footnote"><span class="tiny-diamond"></span> 双印齐明，光门将为你开启。</div>
+      <div class="journal-footnote"><span class="tiny-diamond"></span> 不妨回头，看看刚才的道路。</div>
     </aside>
 
     <aside id="mechanism-panel" class="mechanism-panel" aria-labelledby="mechanism-title" hidden>
-      <div class="mechanism-heading"><span class="section-label">庭院机关</span><button id="mechanism-close" class="small-close" aria-label="关闭机关面板"><svg><use href="#i-close"/></svg></button></div>
+      <div class="mechanism-heading"><span class="section-label">塔中的机关</span><button id="mechanism-close" class="small-close" aria-label="关闭机关面板"><svg><use href="#i-close"/></svg></button></div>
       <h2 id="mechanism-title">机关</h2>
       <p id="mechanism-description"></p>
       <div id="mechanism-options" class="mechanism-options"></div>
-      <div class="mechanism-panel-foot"><span class="tiny-diamond"></span> 留意道路随机关发生的变化。</div>
+      <div class="mechanism-panel-foot"><span class="tiny-diamond"></span> 转动之前，想想自己将站在哪里。</div>
     </aside>
 
     <div id="connection-status" class="connection-status"><span></span><span id="connection-text">等待云桥相连</span></div>
-    <div id="loading" class="loading"><span></span> 正在唤醒庭院…</div>
+    <div id="loading" class="loading"><span></span> 正在展开折影之塔…</div>
     <div id="webgl-error" class="webgl-error" hidden>暂时无法打开 3D 画面。请使用支持 WebGL 的电脑浏览器，并开启硬件加速后重新打开。</div>
 
     <div id="controls" class="controls">
@@ -96,19 +100,20 @@
       <div class="control-row">
         <span class="control-hint"><span class="mouse-dot"></span> 点击道路行走</span>
         <button id="rotate-button" class="rotate-button" disabled aria-label="将云桥转向对岸90度"><svg><use href="#i-rotate"/></svg><span id="rotate-label">转向对岸</span><small>90°</small></button>
-        <span class="control-hint"><span class="keycap">R</span> 旋转云桥</span>
+        <span id="entry-rotate-hint" class="control-hint"><span class="keycap">R</span> 旋转云桥</span>
         <span class="control-separator" aria-hidden="true"></span>
-        <span class="control-hint">滚轮缩放 <span class="keycap">F</span> 跟随</span>
+        <span class="control-hint perspective-hint"><span class="keycap">Q</span><span class="keycap">E</span> 观景台换向</span>
+        <span class="control-hint undo-hint"><span class="keycap">Z</span> 撤销</span>
       </div>
     </div>
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
   </main>
 
-  <footer class="footer"><span><i class="footer-dot"></i> 给自己，一小段安静的时间。</span><span>回声庭院 · 双印回廊 <span class="footer-mark">✧</span></span></footer>
+  <footer class="footer"><span><i class="footer-dot"></i> 给目光，一点转弯的时间。</span><span>云阶 · 折影之塔 <span class="footer-mark">✧</span></span></footer>
   <p class="desktop-note">建议使用宽度至少 960 像素的电脑浏览器窗口游玩。</p>
 
   <section id="audio-panel" class="audio-panel" aria-label="声音设置" hidden>
-    <div class="panel-heading"><span><svg><use href="#i-note"/></svg> 庭院的声音</span><button id="audio-close" class="small-close" aria-label="关闭声音设置"><svg><use href="#i-close"/></svg></button></div>
+    <div class="panel-heading"><span><svg><use href="#i-note"/></svg> 塔楼的声音</span><button id="audio-close" class="small-close" aria-label="关闭声音设置"><svg><use href="#i-close"/></svg></button></div>
     <label class="toggle-row">背景音乐 <input id="music-toggle" type="checkbox" role="switch"><span class="switch-track"></span></label>
     <label class="toggle-row">交互音效 <input id="sfx-toggle" type="checkbox" role="switch"><span class="switch-track"></span></label>
     <label class="volume-row" for="volume">音量 <span id="volume-value">55%</span></label><input id="volume" type="range" min="0" max="100" value="55" aria-label="总音量">
@@ -117,21 +122,21 @@
 
   <dialog id="help-dialog" class="modal help-modal" aria-labelledby="help-title">
     <button class="dialog-close small-close" data-close="help-dialog" aria-label="关闭玩法提示"><svg><use href="#i-close"/></svg></button>
-    <div class="modal-eyebrow">THE GARDEN AWAKENS</div><h2 id="help-title">每一次转动，都会留下归路</h2>
+    <div class="modal-eyebrow">A CHANGE OF PERSPECTIVE</div><h2 id="help-title">先看清道路，再迈出一步</h2>
     <ol>
-      <li><b>沿着道路探索</b><span>鼠标点击道路，小旅人会沿已接通的路线行走。走到断头时，可以原路返回。</span></li>
-      <li><b>走近机关，再改变道路</b><span>点击建筑旁的机关符号，小旅人会先走到可达的控制点，再由右侧面板操作。旋桥与滑廊上有人时不能移动它们；升降台可以载人，先站上去再升降。</span></li>
-      <li><b>观察供能与捷径</b><span>石像压住 A 板时，升降台获得动力；压住 B 板时，两段滑廊获得动力。开启的捷径会永久保留。</span></li>
-      <li><b>让双印照亮光门</b><span>找到日之印与月之印，再让小旅人实际走进光门，便能完成这段旅程。</span></li>
+      <li><b>道路跟随目光改变</b><span>在固定观景台上切换三个观察方向。带对应标记的金边桥头在画面中衔接时，可以沿接缝跨越高差；普通的上下层遮挡仍是两条不同的路。</span></li>
+      <li><b>双桥相反，旅人同行</b><span>转动同一个手轮，两层桥会朝相反方向转一档。承载平台可以带着旅人转动；先留意桥的停靠点与另一层的变化。</span></li>
+      <li><b>让石像把力量留在需要的地方</b><span>石像能随升降台换层，也能被送上承载平台。压力板会改变供能；门后的门闩，可以留下另一条归路。</span></li>
+      <li><b>可以试，也可以回头</b><span>点击道路行走，走近机关后操作。转动或切换视角时稍等片刻。撤销可退回上一步；探索日志中的线索会逐层展开。</span></li>
     </ol>
-    <p class="modal-note"><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> 查看三个区域　<kbd>0</kbd> 全景　<kbd>F</kbd> 跟随旅人<br>鼠标滚轮缩放。需要一点方向时，点探索日志中的“听一条线索”。</p>
+    <p class="modal-note"><kbd>Q</kbd><kbd>E</kbd> 在观景台切换方向　<kbd>Z</kbd> 撤销　<kbd>R</kbd> 入口云桥<br><kbd>0</kbd> 查看全塔　<kbd>F</kbd> 跟随旅人　鼠标滚轮缩放</p>
     <button class="primary-button" data-close="help-dialog">继续探索 <svg><use href="#i-arrow"/></svg></button>
   </dialog>
 
   <dialog id="win-dialog" class="modal win-modal" aria-labelledby="win-title">
-    <div class="win-emblem">✧</div><div class="modal-eyebrow">THE TWO SEALS RESTORED</div><h2 id="win-title">日月相逢，归路重现。</h2><p>双印唤醒了光门。<br>你走过的每一段回廊，都留下了回声。</p>
+    <div class="win-emblem">✧</div><div class="modal-eyebrow">THE TOWER UNFOLDS</div><h2 id="win-title">远近相接，目光抵达。</h2><p>那些熟悉的回廊，终于有了新的方向。<br>你让整座塔，折成了一条归路。</p>
     <div class="win-stats"><div><strong id="win-steps">0</strong><span>段旅程</span></div><div><strong id="win-rotations">0</strong><span>次转动</span></div><div><strong id="win-time">—</strong><span>探索时间</span></div><div><strong id="win-actions">0</strong><span>次机关操作</span></div></div>
-    <div class="win-buttons"><button id="replay-button" class="primary-button">再走一次 <svg><use href="#i-reset"/></svg></button><button id="stay-button" class="text-button">留在庭院看看</button></div>
+    <div class="win-buttons"><button id="replay-button" class="primary-button">再走一次 <svg><use href="#i-reset"/></svg></button><button id="stay-button" class="text-button">留在塔中看看</button></div>
   </dialog>
   <noscript><p class="webgl-error">这个游戏需要开启 JavaScript。</p></noscript>
   <script type="module" src="./main.js"></script>
