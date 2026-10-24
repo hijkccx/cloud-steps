@@ -1,16 +1,15 @@
 {
   "name": "cloud-steps",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
   "type": "module",
-  "description": "云阶：原创等距视角与空间错觉建筑解谜游戏",
+  "description": "云阶·双印回廊：电脑网页端的联动机关与空间建筑解谜游戏",
   "scripts": {
     "start": "node server.mjs",
-    "test": "node --test tests/level.test.mjs tests/seam.test.mjs",
+    "test": "node --test tests/level.test.mjs tests/seam.test.mjs tests/puzzle.test.mjs",
     "vendor": "node scripts/vendor.mjs",
-    "standalone": "node scripts/standalone.mjs",
-    "test:browser": "node tests/browser.mjs",
-    "test:offline": "node tests/standalone.mjs"
+    "test:geometry": "node tests/geometry.mjs",
+    "test:browser": "node tests/expansion-browser.mjs"
   },
   "dependencies": { "three": "0.180.0" },
   "devDependencies": { "playwright-core": "1.56.1" }
