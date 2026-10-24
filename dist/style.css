@@ -41,3 +41,4 @@
   .win-stats{margin:15px 0}.modal .primary-button{margin-top:12px}
 }
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;animation:none!important}}
+.connection-status{z-index:2;pointer-events:none}

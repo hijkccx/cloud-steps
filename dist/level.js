@@ -5,9 +5,9 @@ const nodes = {
   s2: { x: -3.3, y: 1.2, z: 1, kind: 'path' },
   s3: { x: -2.2, y: 1.4, z: 1, kind: 'path' },
   hub: { x: -1, y: 1.4, z: 1, kind: 'hub' },
-  b1: { x: -1, y: 1.4, z: 0, kind: 'bridge' },
-  b2: { x: -1, y: 1.4, z: -1, kind: 'bridge' },
-  seam: { x: -1, y: 1.4, z: -2, kind: 'bridge' },
+  b1: { x: -1, y: 1.4, z: 0, kind: 'bridge', bridgeDistance: 1 },
+  b2: { x: -1, y: 1.4, z: -1, kind: 'bridge', bridgeDistance: 2 },
+  seam: { x: -1, y: 1.4, z: -2, kind: 'bridge', bridgeDistance: 3 },
   landing: { x: 1.2, y: 3.6, z: 0.2, kind: 'landing' },
   t1: { x: 1.2, y: 3.6, z: -0.9, kind: 'path' },
   t2: { x: 1.2, y: 3.6, z: -2, kind: 'path' },
@@ -33,19 +33,35 @@ export const LEVEL = Object.freeze({
   goal: 'goal',
   bridgeNodeIds: Object.freeze(['b1', 'b2', 'seam']),
   illusionPair: Object.freeze(['seam', 'landing']),
+  // Mechanical stops keep the deck inside the clear eastern quarter-circle.
+  bridgeAngles: Object.freeze([0, Math.PI / 2]),
 });
 
 const hasNode = id => Object.hasOwn(LEVEL.nodes, id);
 const isBridge = id => LEVEL.bridgeNodeIds.includes(id);
 
+/** Logical walking positions follow the very same pivot and angle as the mesh. */
+export function nodePosition(id, orientation = 0) {
+  if (!hasNode(id) || !Object.hasOwn(LEVEL.bridgeAngles, orientation)) return null;
+  const node = LEVEL.nodes[id];
+  if (!isBridge(id)) return { x: node.x, y: node.y, z: node.z };
+  const angle = LEVEL.bridgeAngles[orientation], pivot = LEVEL.nodes.hub;
+  return {
+    x: pivot.x + Math.cos(angle) * node.bridgeDistance,
+    y: pivot.y,
+    z: pivot.z - Math.sin(angle) * node.bridgeDistance,
+  };
+}
+
 /** Returns an inclusive node route, or null when the destination is unreachable. */
 export function findPath(from, to, orientation = 0) {
-  if (!hasNode(from) || !hasNode(to)) return null;
+  if (!hasNode(from) || !hasNode(to) || !Object.hasOwn(LEVEL.bridgeAngles, orientation)) return null;
   if (from === to) return [from];
 
   const neighbors = new Map(Object.keys(LEVEL.nodes).map(id => [id, []]));
   for (const [a, b] of LEVEL.edges) {
-    if (orientation !== 1 && (isBridge(a) || isBridge(b))) continue;
+    // The hub and bridge stay joined in both poses. Only the far exit changes.
+    if (orientation !== 1 && a === 'seam' && b === 'landing') continue;
     neighbors.get(a).push(b);
     neighbors.get(b).push(a);
   }
@@ -106,7 +122,7 @@ export class GameState {
 
   finishRotation() {
     if (!this.rotating) return false;
-    this.orientation = (this.orientation + 1) % 4;
+    this.orientation = 1 - this.orientation;
     this.rotations++;
     this.rotating = false;
     return true;

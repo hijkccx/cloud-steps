@@ -58,7 +58,7 @@
       <p id="instruction" class="instruction">慢一点，让视线发现另一条路。</p>
       <div class="control-row">
         <span class="control-hint"><span class="mouse-dot"></span> 点击道路行走</span>
-        <button id="rotate-button" class="rotate-button" disabled aria-label="旋转云桥90度"><svg><use href="#i-rotate"/></svg><span>旋转云桥</span><small>90°</small></button>
+        <button id="rotate-button" class="rotate-button" disabled aria-label="将云桥转向对岸90度"><svg><use href="#i-rotate"/></svg><span id="rotate-label">转向对岸</span><small>90°</small></button>
         <span class="control-hint"><span class="keycap">R</span> 也可按 R 旋转</span>
       </div>
     </div>
@@ -79,8 +79,8 @@
   <dialog id="help-dialog" class="modal help-modal" aria-labelledby="help-title">
     <button class="dialog-close small-close" data-close="help-dialog" aria-label="关闭玩法提示"><svg><use href="#i-close"/></svg></button>
     <div class="modal-eyebrow">A DIFFERENT PERSPECTIVE</div><h2 id="help-title">路，在视线相交的地方</h2>
-    <ol><li><b>轻点道路</b><span>小旅人会自动沿着连通的路行走。</span></li><li><b>转动云桥</b><span>点击圆形机关或下方按钮，每次转动 90°。朝向正确时，桥与对岸会在视线中相接。</span></li><li><b>走向光门</b><span>点击对岸的道路或光门，让小旅人走过去。</span></li></ol>
-    <p class="modal-note">行走中无法转动机关；停在桥上时，先走到两端的平台。</p><button class="primary-button" data-close="help-dialog">我明白了 <svg><use href="#i-arrow"/></svg></button>
+    <ol><li><b>轻点道路</b><span>小旅人沿路行走。桥未接到对岸时，也可以走上桥；走到断头，原路返回圆台。</span></li><li><b>转动云桥</b><span>点击机关或下方按钮，在两个止挡之间往返转动 90°。桥头与对岸在视线中相接后，就能继续前行。</span></li><li><b>走向光门</b><span>点击对岸的道路或光门，让小旅人走过去。</span></li></ol>
+    <p class="modal-note">行走中无法转动机关；停在桥上时，先返回圆台，或走到已接通的对岸。</p><button class="primary-button" data-close="help-dialog">我明白了 <svg><use href="#i-arrow"/></svg></button>
   </dialog>
 
   <dialog id="win-dialog" class="modal win-modal" aria-labelledby="win-title">

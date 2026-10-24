@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { LEVEL, GameState, findPath } from '../dist/level.js';
+import { LEVEL, GameState, findPath, nodePosition } from '../dist/level.js';
 
 const rotate = game => {
   assert.equal(game.beginRotation(), true);
@@ -14,11 +14,9 @@ const walk = (game, destination) => {
 };
 
 test('only the 90 degree orientation connects the complete route', () => {
-  for (const orientation of [0, 2, 3]) {
-    assert.equal(findPath('start', 'goal', orientation), null);
-    assert.equal(findPath('hub', 'b1', orientation), null);
-    assert.equal(findPath('seam', 'landing', orientation), null);
-  }
+  assert.equal(findPath('start', 'goal', 0), null);
+  assert.deepEqual(findPath('hub', 'seam', 0), ['hub', 'b1', 'b2', 'seam']);
+  assert.equal(findPath('seam', 'landing', 0), null);
   const path = findPath('start', 'goal', 1);
   assert.deepEqual(path, Object.keys(LEVEL.nodes));
   assert.deepEqual(findPath('goal', 'start', 1), path.toReversed());
@@ -86,7 +84,7 @@ test('a character on the bridge cannot rotate it but can return to safe ground',
   walk(game, 'hub');
   assert.equal(game.canRotate(), true);
   rotate(game);
-  assert.equal(game.orientation, 2);
+  assert.equal(game.orientation, 0);
   assert.equal(game.planMove('goal'), null);
 });
 
@@ -129,14 +127,47 @@ test('walking the complete connected route is the only win trigger', () => {
   assert.equal(game.planMove('start'), null);
 });
 
-test('rotation wraps through all four angles and records completed turns', () => {
+test('mechanical stops keep repeated rotations inside the clear quarter-circle', () => {
   const game = new GameState();
   game.start();
   for (let i = 1; i <= 8; i++) {
     rotate(game);
-    assert.equal(game.orientation, i % 4);
+    assert.equal(game.orientation, i % 2);
     assert.equal(game.rotations, i);
   }
+});
+
+test('the disconnected bridge is walkable to its end and back, but never to the far island', () => {
+  const game = new GameState(); game.start();
+  walk(game, 'seam');
+  assert.equal(game.position, 'seam');
+  assert.equal(game.canRotate(), false);
+  assert.equal(game.planMove('goal'), null);
+  assert.equal(game.planMove('landing'), null);
+  walk(game, 'hub');
+  assert.equal(game.canRotate(), true);
+  rotate(game); walk(game, 'landing');
+  rotate(game);
+  assert.equal(game.planMove('hub'), null, 'The far exit must close again');
+  rotate(game); walk(game, 'hub');
+  assert.equal(game.position, 'hub');
+});
+
+test('bridge walking coordinates follow both physical deck poses', () => {
+  for (const orientation of [0, 1]) {
+    const angle = LEVEL.bridgeAngles[orientation];
+    for (const [index, id] of LEVEL.bridgeNodeIds.entries()) {
+      const p = nodePosition(id, orientation), h = LEVEL.nodes.hub;
+      const localX = (p.x-h.x)*Math.cos(angle)-(p.z-h.z)*Math.sin(angle);
+      const localZ = (p.x-h.x)*Math.sin(angle)+(p.z-h.z)*Math.cos(angle);
+      assert.ok(Math.abs(localX-(index+1)) < 1e-10);
+      assert.ok(Math.abs(localZ) < 1e-10);
+      assert.equal(p.y, h.y);
+    }
+  }
+  assert.deepEqual(nodePosition('b2', 0), {x:1,y:1.4,z:1});
+  assert.equal(nodePosition('b2', 2), null);
+  assert.equal(findPath('hub', 'b1', 2), null);
 });
 
 test('restart clears a won or moving puzzle while retaining the started screen state', () => {

@@ -1,5 +1,5 @@
 import * as THREE from './vendor/three.module.js';
-import { LEVEL, GameState, findPath } from './level.js';
+import { LEVEL, GameState, findPath, nodePosition } from './level.js';
 import { AudioEngine } from './audio.js';
 import { DECK_PROFILE, illusionOffset } from './seam.js';
 
@@ -12,6 +12,8 @@ const scene = new THREE.Scene();
 const pickables = [];
 const floaters = [];
 const bridgePicks = [];
+const bridgeObstacles = [];
+const bridgeDecks = [];
 const routeMarkers = new Map();
 const actorPosition = new THREE.Vector3();
 const actorOffset = new THREE.Vector3();
@@ -22,7 +24,7 @@ let movement = null, rotation = null, clock = 0, last = 0;
 let toastTimer, winTimer, winPending = false, ready = false, hoverNode = null;
 const materials = {};
 const palette = { ivory: 0xe8dcc6, pale: 0xf4ebdb, mint: 0x88ad9e, teal: 0x60948b, coral: 0xd3a08f, brass: 0xb6a77f, stone: 0xc7c6b3, dark: 0x597a72, blue: 0xa6b5b3 };
-const world = id => new THREE.Vector3(LEVEL.nodes[id].x, LEVEL.nodes[id].y, LEVEL.nodes[id].z);
+const world = id => { const p=nodePosition(id,state.orientation);return new THREE.Vector3(p.x,p.y,p.z); };
 function material(color, extra = {}) {
   const key = `${color}:${JSON.stringify(extra)}`;
   return materials[key] ||= new THREE.MeshStandardMaterial({ color, roughness: .91, metalness: 0, ...extra });
@@ -79,8 +81,10 @@ function addArch(x, y, z, width, height, color, parent = scene, yaw = 0) {
 }
 function addNodePicker(id) {
   const node = LEVEL.nodes[id];
-  const picker = mesh(new THREE.SphereGeometry(id === 'goal' ? .67 : .45, 10, 8), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }));
-  picker.position.set(node.x, node.y + .08, node.z);
+  const onBridge=LEVEL.bridgeNodeIds.includes(id);
+  const picker = mesh(new THREE.SphereGeometry(id === 'goal' ? .67 : .45, 10, 8), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }),onBridge?bridge:scene);
+  if(onBridge)picker.position.set(node.bridgeDistance,.08,0);
+  else picker.position.set(node.x, node.y + .08, node.z);
   picker.userData.nodeId = id; picker.castShadow = picker.receiveShadow = false;
   pickables.push(picker);
   if (LEVEL.bridgeNodeIds.includes(id)) bridgePicks.push(picker);
@@ -88,8 +92,10 @@ function addNodePicker(id) {
 function addRoadPickers(){
   for(const [a,b] of LEVEL.edges){
     if(LEVEL.illusionPair.includes(a)&&LEVEL.illusionPair.includes(b))continue;
-    const start=world(a),end=world(b),delta=end.clone().sub(start);
-    const picker=mesh(new THREE.BoxGeometry(delta.length(),.10,.92),new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));
+    const onBridge=[a,b].some(id=>LEVEL.bridgeNodeIds.includes(id));
+    const start=onBridge?new THREE.Vector3(LEVEL.nodes[a].bridgeDistance||0,0,0):world(a);
+    const end=onBridge?new THREE.Vector3(LEVEL.nodes[b].bridgeDistance||0,0,0):world(b),delta=end.clone().sub(start);
+    const picker=mesh(new THREE.BoxGeometry(delta.length(),.10,.86),new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}),onBridge?bridge:scene);
     picker.position.copy(start).add(end).multiplyScalar(.5);picker.position.y+=.035;
     picker.quaternion.setFromUnitVectors(new THREE.Vector3(1,0,0),delta.normalize());
     picker.userData.edge=[a,b];picker.castShadow=picker.receiveShadow=false;pickables.push(picker);
@@ -106,11 +112,12 @@ function buildGarden() {
   box(1.73, 1.75, 1.80, -5.35, -.46, 1.22, palette.mint);
   box(1.87, .12, 1.95, -5.35, -1.34, 1.22, palette.ivory);
   cylinder(.70, .25, .8, -5.35, -1.80, 1.22, palette.stone, scene, 4).rotation.y = Math.PI / 4;
-  for (let i = 0; i < 20; i++) {
+  // The approach ends at the rim, outside the bridge's swept sector.
+  for (let i = 0; i < 17; i++) {
     const x = -5.5 + i * (4.5 / 20);
     const y = Math.min(1.4, .8 + i * (4.5 / 20) * (.6 / 3.3));
-    box(.25, .22, 1.05, x, y - .11, 1, i % 3 === 0 ? palette.pale : palette.ivory);
-    box(.25, 1.25, .70, x, y - .80, 1, palette.ivory);
+    bridgeObstacles.push({name:`stair-${i}`,object:box(.25, .22, 1.05, x, y - .11, 1, i % 3 === 0 ? palette.pale : palette.ivory)});
+    bridgeObstacles.push({name:`stair-wall-${i}`,object:box(.25, 1.25, .70, x, y - .80, 1, palette.ivory)});
   }
   // Small colonnade and doorway, seen from the fixed camera.
   addArch(-5.8, .80, .43, 1.15, 1.65, palette.ivory);
@@ -137,10 +144,16 @@ function buildGarden() {
   cylinder(.29,.39,1.65,-1,.25,1,palette.ivory);
   cylinder(.46,.31,.18,-1,-.62,1,palette.mint);
   torus(.68,.022,-1,1.414,1,palette.brass);
+  for(const angle of [-.80,Math.PI/2+.80]){
+    const stop=box(.11,.08,.13,-1+.74*Math.cos(angle),1.43,1-.74*Math.sin(angle),palette.brass);
+    stop.rotation.y=angle;
+    bridgeObstacles.push({name:`mechanical-stop-${angle}`,object:stop});
+  }
   bridge = new THREE.Group(); bridge.position.set(-1,1.4,1); scene.add(bridge);
   const {width,trimWidth}=DECK_PROFILE;
-  roadSlab(2.76,width,1.38,0,0,palette.mint,palette.teal,bridge);
+  const bridgeBody=roadSlab(2.76,width,1.38,0,0,palette.mint,palette.teal,bridge);
   seamEnds.bridge=roadSlab(.24,width,2.88,0,0,palette.pale,palette.teal,bridge);
+  bridgeDecks.push(...Object.values(bridgeBody),...Object.values(seamEnds.bridge));
   for(const z of [-(width-trimWidth)/2,(width-trimWidth)/2])box(3,.004,trimWidth,1.5,0,z,palette.brass,bridge);
   for(let i=1;i<=6;i++) dot(i*.46,0,0,.035,bridge,0xdfdcc0);
   // The turning handle is separate from the walkable hub.
@@ -161,17 +174,18 @@ function buildGarden() {
   roadSlab(1.12,1.91,1.2,3.6,-1.605,palette.pale,palette.mint);
   roadSlab(4.35,1.12,2.98,3.6,-2,palette.pale,palette.mint);
   // Slim tall supports and arch details preserve an airy silhouette.
-  for (const z of [-.30,-1.95]) {
-    cylinder(.16,.21,3.66,1.2,1.51,z,palette.ivory);
+  // Both supports sit beyond the complete swept deck, including its corners.
+  for (const z of [-1.60,-2.25]) {
+    bridgeObstacles.push({name:`entry-column-${z}`,object:cylinder(.16,.21,3.66,1.2,1.51,z,palette.ivory)});
     cylinder(.27,.23,.13,1.2,3.275,z,palette.pale);
     cylinder(.24,.29,.12,1.2,-.34,z,palette.mint);
   }
   for (const x of [2.35,4.50]) {
-    cylinder(.20,.25,3.68,x,1.50,-2,palette.ivory);
+    bridgeObstacles.push({name:`far-column-${x}`,object:cylinder(.20,.25,3.68,x,1.50,-2,palette.ivory)});
     cylinder(.30,.27,.13,x,3.275,-2,palette.pale);
     cylinder(.29,.34,.16,x,-.42,-2,palette.mint);
   }
-  addArch(3.43,.15,-2.02,2.0,2.87,palette.ivory);
+  bridgeObstacles.push({name:'far-arch',object:addArch(3.43,.15,-2.02,2.0,2.87,palette.ivory)});
   box(4.7,.15,1.5,3.0,-.54,-2,palette.ivory);
   box(1.5,.15,3.45,1.2,-.54,-.82,palette.ivory);
   cylinder(.45,.12,.65,4.5,-.92,-2,palette.stone,scene,4).rotation.y=Math.PI/4;
@@ -299,6 +313,22 @@ function seamBoundaryError(){
   }
   return error;
 }
+function bridgeGeometry(){
+  scene.updateMatrixWorld(true);
+  const bounds=new THREE.Box3();
+  for(const deck of bridgeDecks){
+    deck.geometry.computeBoundingBox();
+    bounds.union(deck.geometry.boundingBox.clone().applyMatrix4(deck.matrix));
+  }
+  const {min,max}=bounds;
+  const corners=[[min.x,min.z],[max.x,min.z],[max.x,max.z],[min.x,max.z]].map(([x,z])=>bridge.localToWorld(new THREE.Vector3(x,max.y,z)));
+  return {
+    angle:bridge.rotation.y,corners,top:bridge.position.y+max.y,bottom:bridge.position.y+min.y,
+    localActor:bridge.worldToLocal(actorPosition.clone()),
+    picks:bridgePicks.filter(p=>p.userData.nodeId).map(p=>({id:p.userData.nodeId,point:p.getWorldPosition(new THREE.Vector3())})),
+    obstacles:bridgeObstacles.map(({name,object})=>{const b=new THREE.Box3().setFromObject(object);return{name,min:b.min,max:b.max};}),
+  };
+}
 function junctionTarget(id){
   if(!LEVEL.illusionPair.includes(id)||state.orientation!==1)return id;
   if(state.position==='seam')return'landing';
@@ -311,7 +341,7 @@ const pointer=new THREE.Vector2();
 function pick(event){
   const rect=host.getBoundingClientRect();pointer.set((event.clientX-rect.left)/rect.width*2-1,1-(event.clientY-rect.top)/rect.height*2);
   raycaster.setFromCamera(pointer,camera);
-  const objects=pickables.filter(p=>!bridgePicks.includes(p)||state.orientation===1&&!state.rotating);
+  const objects=pickables.filter(p=>!bridgePicks.includes(p)||!state.rotating);
   const hits=raycaster.intersectObjects(objects,false);
   if(hits.length){
     const hit=hits[0],data=hit.object.userData;
@@ -321,7 +351,7 @@ function pick(event){
   // Forgiving touch target around visible road nodes, using the same projection.
   let nearest=null,dist=event.pointerType==='touch'?30:19;
   for(const id of Object.keys(LEVEL.nodes)){
-    if(LEVEL.bridgeNodeIds.includes(id)&&(state.orientation!==1||state.rotating))continue;
+    if(LEVEL.bridgeNodeIds.includes(id)&&state.rotating)continue;
     const point=screenPosition(id),d=Math.hypot(point.x-event.clientX,point.y-event.clientY);
     if(d<dist){dist=d;nearest={nodeId:junctionTarget(id)};}
   }
@@ -348,15 +378,17 @@ function updateUI(){
   const connected=state.orientation===1&&!state.rotating;
   for(const face of joinFaces)face.object.material[face.index]=connected?face.open:face.solid;
   $('connection-status').classList.toggle('connected',connected);
-  $('connection-text').textContent=state.rotating?'云桥正在转动…':connected?'视线相交 · 道路已连通':'等待云桥相连';
+  $('connection-text').textContent=state.rotating?'云桥正在转动…':connected?'视线相交 · 道路已连通':'桥面可行走 · 对岸尚未接通';
+  $('rotate-label').textContent=connected?'转回庭院':'转向对岸';
+  $('rotate-button').setAttribute('aria-label',connected?'将云桥转回庭院90度':'将云桥转向对岸90度');
   if(state.won)$('instruction').textContent='愿下一次转身，也能遇见一条新路。';
   else if(state.rotating)$('instruction').textContent='让云桥，慢慢转向另一种可能。';
   else if(state.moving)$('instruction').textContent='跟着小旅人，走过眼前的路。';
-  else if(LEVEL.bridgeNodeIds.includes(state.position))$('instruction').textContent='先走到桥两端的平台，再转动机关。';
+  else if(LEVEL.bridgeNodeIds.includes(state.position))$('instruction').textContent=connected?'先走到桥两端的平台，再转动机关。':'前方未接通。点击圆台返回，再转动云桥。';
   else if(connected)$('instruction').textContent='路已相连。点击对岸的光门，继续前行。';
   else if(state.started)$('instruction').textContent='转动云桥，让桥的尽头与对岸相接。';
   else $('instruction').textContent='慢一点，让视线发现另一条路。';
-  for(const p of bridgePicks)p.visible=connected;
+  for(const p of bridgePicks)p.visible=!state.rotating;
   dispatchEvent(new CustomEvent('cloudsteps:state',{detail:state.snapshot()}));
 }
 function rotate(){
@@ -364,7 +396,8 @@ function rotate(){
     if(!state.started)return;
     toast(state.moving?'小旅人正在行走，请稍等。':LEVEL.bridgeNodeIds.includes(state.position)?'先走到桥两端的平台，再转动机关。':'现在无法转动云桥。');audio.play('deny');return;
   }
-  rotation={from:bridge.rotation.y,to:bridge.rotation.y+Math.PI/2,elapsed:0,duration:reducedMotion?.20:.85};
+  halo.visible=false;
+  rotation={from:bridge.rotation.y,to:LEVEL.bridgeAngles[1-state.orientation],elapsed:0,duration:reducedMotion?.20:1.1};
   audio.play('rotate');updateUI();
 }
 function moveTo(target){
@@ -424,7 +457,7 @@ function animate(dt){
   }
   if(movement?.segment){
     movement.elapsed+=dt;const seg=movement.segment,t=Math.min(1,movement.elapsed/seg.duration);
-    actorPosition.lerpVectors(seg.from,seg.to,t);actorPosition.y+=Math.sin(t*Math.PI*4)*.018;
+    actorPosition.lerpVectors(seg.from,seg.to,t);
     const stride=Math.sin(clock*17);character.userData.legs[0].rotation.x=stride*.30;character.userData.legs[1].rotation.x=-stride*.30;
     if(t>=1){
       actorPosition.copy(seg.to);state.arrive(seg.id);movement.queue.shift();audio.play('step');
@@ -488,5 +521,6 @@ Object.defineProperty(window,'cloudSteps',{value:Object.freeze({
   get ready(){return ready;},
   get sound(){return {...audio.settings};},
   get actorPose(){return ready?{logical:actorPosition.clone(),visual:character.position.clone(),depthOffset:actorOffset.clone()}:null;},
+  get bridgeGeometry(){return ready?bridgeGeometry():null;},
   get renderInfo(){return renderer?{calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,webgl:renderer.capabilities.isWebGL2,camera:'OrthographicCamera',seamBoundaryPixels:ready?seamBoundaryError():null,projectionSeamPixels:ready?(()=>{const a=screenPosition('seam'),b=screenPosition('landing');return Math.hypot(a.x-b.x,a.y-b.y);})():null}:null;}
 }),writable:false});

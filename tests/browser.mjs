@@ -31,7 +31,7 @@ try{
   const page=await desktop.newPage();observe(page);
   await page.goto(url,{waitUntil:'networkidle'});await waitState(page,()=>window.cloudSteps?.ready);
   check('真实WebGL场景与正交相机',await page.evaluate(()=>window.cloudSteps.renderInfo.webgl&&window.cloudSteps.renderInfo.camera==='OrthographicCamera'));
-  check('错觉连接投影误差小于0.001像素',await page.evaluate(()=>window.cloudSteps.renderInfo.projectionSeamPixels<.001));
+  check('初始桥头与对岸确实分离',await page.evaluate(()=>window.cloudSteps.renderInfo.projectionSeamPixels>1));
   await screenshot(page,'desktop-intro');
   await page.click('#start-button');await page.waitForTimeout(1400);
   check('开始按钮进入可玩状态',(await snapshot(page)).started);
@@ -44,6 +44,7 @@ try{
   check('旋转期间禁止移动',!(await snapshot(page)).moving);
   await waitState(page,()=>window.cloudSteps.snapshot().orientation===1&&!window.cloudSteps.snapshot().rotating);
   check('键盘R完成90度旋转',(await snapshot(page)).rotations===1);
+  check('接通后错觉端面误差小于0.001像素',await page.evaluate(()=>window.cloudSteps.renderInfo.seamBoundaryPixels<.001));
   await screenshot(page,'desktop-connected');
   const sound=await page.evaluate(async()=>{
     const data=new Float32Array(window.__qaAnalyser.fftSize);let peak=0;
