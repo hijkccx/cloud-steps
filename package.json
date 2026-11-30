@@ -1,16 +1,17 @@
 {
   "name": "cloud-steps",
-  "version": "3.0.0",
+  "version": "4.0.0",
   "private": true,
   "type": "module",
-  "description": "云阶·折影之塔：电脑网页端的视角错视与双层联动机关解谜游戏",
+  "description": "云阶：折影之塔与潮汐回廊，电脑网页端双关空间机关解谜游戏",
   "scripts": {
     "start": "node server.mjs",
-    "test": "node --test tests/level.test.mjs tests/seam.test.mjs tests/tower.test.mjs",
+    "test": "node --test tests/level.test.mjs tests/seam.test.mjs tests/tower.test.mjs tests/tide.test.mjs",
     "vendor": "node scripts/vendor.mjs",
-    "test:geometry": "node tests/tower-geometry.mjs",
-    "test:browser": "node tests/tower-browser.mjs",
-    "test:desktop": "node tests/tower-desktop.mjs"
+    "test:geometry": "node tests/tower-geometry.mjs && node tests/tide-geometry.mjs",
+    "test:browser": "node tests/tower-browser.mjs && node tests/tide-browser.mjs",
+    "test:desktop": "node tests/chapters-browser.mjs",
+    "package:cloudflare": "node scripts/export-cloudflare.mjs"
   },
   "dependencies": { "three": "0.180.0" },
   "devDependencies": { "playwright-core": "1.56.1" }

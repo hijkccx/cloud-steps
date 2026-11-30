@@ -8,8 +8,9 @@
   <title>云阶 · 折影之塔</title>
   <link rel="icon" type="image/svg+xml" href="./icon.svg">
   <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./chapters.css">
 </head>
-<body>
+<body data-chapter="1">
   <svg class="svg-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
     <symbol id="i-logo" viewBox="0 0 32 32"><path d="m16 3 12 7-12 7L4 10zM4 16l12 7 12-7M4 22l12 7 12-7"/></symbol>
     <symbol id="i-sound" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4zM15 8a6 6 0 0 1 0 8M18 5a10 10 0 0 1 0 14"/></symbol>
@@ -43,6 +44,15 @@
       <button id="camera-follow" type="button" class="follow-button" aria-pressed="true" title="跟随旅人（F）"><svg><use href="#i-eye"/></svg><span>跟随</span></button>
     </nav>
     <div class="top-actions">
+      <div class="chapter-switcher">
+        <button id="chapter-menu-button" class="chapter-toggle" type="button" aria-expanded="false" aria-controls="chapter-menu" aria-label="选择关卡">关卡 <span class="chapter-current">01</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></button>
+        <nav id="chapter-menu" class="chapter-menu" aria-label="选择旅程关卡" hidden>
+          <div class="chapter-menu-heading">云阶 · 两段旅程 <small>CHAPTERS</small></div>
+          <a class="chapter-link is-current" href="./index.html" data-chapter-link="1" aria-current="page"><span class="chapter-link-number">01</span><span class="chapter-link-copy"><strong>折影之塔</strong><span data-chapter-status>当前关卡</span></span><small>让远近相接，重组高塔的归路。</small></a>
+          <a class="chapter-link chapter-link-tide" href="./second.html" data-chapter-link="2"><span class="chapter-link-number">02</span><span class="chapter-link-copy"><strong>潮汐回廊</strong><span data-chapter-status>可进入</span></span><small>带上唯一的棱镜，穿过沉浮的回廊。</small></a>
+          <p id="chapter-progress" class="chapter-menu-foot">按自己的节奏，继续旅程</p>
+        </nav>
+      </div>
       <button id="undo-button" class="icon-button" title="撤销上一步（Z）" aria-label="撤销上一步" disabled><svg><use href="#i-undo"/></svg></button>
       <button id="help-button" class="icon-button" title="玩法与快捷键" aria-label="玩法与快捷键"><svg><use href="#i-help"/></svg></button>
       <button id="audio-button" class="icon-button" title="音乐与音效" aria-label="音乐与音效" aria-expanded="false" aria-controls="audio-panel"><svg><use href="#i-sound"/></svg></button>
@@ -64,7 +74,7 @@
     </section>
 
     <aside id="chapter-panel" class="chapter-panel" aria-label="探索日志">
-      <div class="journal-heading"><span class="chapter-number">02</span><span>FOLDED PERSPECTIVES<br><b>探索日志</b></span></div>
+      <div class="journal-heading"><span class="chapter-number">01</span><span>FOLDED PERSPECTIVES<br><b>探索日志</b></span></div>
       <h2>折影之塔</h2>
       <p class="chapter-intro">一座塔，三种目光。<br>经过的地方，还藏着归路。</p>
       <section class="objective" aria-live="polite" aria-atomic="true">
@@ -136,9 +146,10 @@
   <dialog id="win-dialog" class="modal win-modal" aria-labelledby="win-title">
     <div class="win-emblem">✧</div><div class="modal-eyebrow">THE TOWER UNFOLDS</div><h2 id="win-title">远近相接，目光抵达。</h2><p>那些熟悉的回廊，终于有了新的方向。<br>你让整座塔，折成了一条归路。</p>
     <div class="win-stats"><div><strong id="win-steps">0</strong><span>段旅程</span></div><div><strong id="win-rotations">0</strong><span>次转动</span></div><div><strong id="win-time">—</strong><span>探索时间</span></div><div><strong id="win-actions">0</strong><span>次机关操作</span></div></div>
-    <div class="win-buttons"><button id="replay-button" class="primary-button">再走一次 <svg><use href="#i-reset"/></svg></button><button id="stay-button" class="text-button">留在塔中看看</button></div>
+    <div class="win-buttons has-next"><a id="next-level-link" class="primary-button chapter-next" href="./second.html">前往第二关 <svg><use href="#i-arrow"/></svg></a><button id="replay-button" class="primary-button">重玩第一关 <svg><use href="#i-reset"/></svg></button><button id="stay-button" class="text-button">留在塔中看看</button></div>
   </dialog>
   <noscript><p class="webgl-error">这个游戏需要开启 JavaScript。</p></noscript>
   <script type="module" src="./main.js"></script>
+  <script type="module" src="./chapters.js"></script>
 </body>
 </html>

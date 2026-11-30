@@ -195,6 +195,13 @@ try {
   check('实际走进最高层光门才完成旅程', (await snapshot(page)).won && (await snapshot(page)).position === 'goal');
   check('通关统计与实际探索动作一致', Number(await page.locator('#win-steps').textContent()) === (await snapshot(page)).steps && Number(await page.locator('#win-actions').textContent()) === (await snapshot(page)).actions);
   await capture(page, 'win');
+  check('第一关真实通关写入独立完成记录', await page.evaluate(() => JSON.parse(localStorage.getItem('cloudsteps-progress-v1')).completed.includes(1)));
+  check('第一关通关后显示前往第二关按钮', await page.locator('#next-level-link').isVisible());
+  await page.locator('#next-level-link').click();
+  await wait(page, () => window.cloudSteps?.ready && window.cloudSteps.chapter === 2);
+  check('第一关通关按钮实际进入第二关', await page.title() === '云阶 · 潮汐回廊');
+  await page.locator('#chapter-menu-button').click();
+  check('进入第二关后仍保留第一关完成记录', (await page.locator('[data-chapter-link="1"] [data-chapter-status]').textContent()).includes('已完成'));
   check('全过程没有浏览器脚本或资源错误', report.errors.length === 0);
   report.passed = true; await context.close();
 } catch (error) {

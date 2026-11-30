@@ -1,0 +1,71 @@
+/* Two independent chapters share one quiet desktop frame. */
+.chapter-switcher{position:relative;flex:none}
+.chapter-toggle{height:36px;display:flex;align-items:center;gap:7px;padding:0 12px;border:1px solid #83998a3b;border-radius:22px;background:#faf8f05e;color:#718a7c;font-size:10px;letter-spacing:1px;white-space:nowrap}
+.chapter-toggle:hover,.chapter-toggle[aria-expanded=true]{background:#fdfcf5;border-color:#8ca58f;color:#4e7162}
+.chapter-toggle .chapter-current{font-family:Georgia,serif;font-size:11px;color:#a28f68;letter-spacing:0}
+.chapter-toggle svg{width:12px;height:12px;stroke-width:1.4}
+.chapter-menu{position:absolute;right:0;top:calc(100% + 15px);width:294px;border:1px solid #b5c2b260;border-radius:10px;padding:17px;background:#faf9f2fa;box-shadow:0 20px 65px #4d665320;backdrop-filter:blur(16px);color:#607c6c}
+.chapter-menu-heading{display:flex;justify-content:space-between;align-items:center;padding:0 3px 13px;font-size:10px;letter-spacing:2px}
+.chapter-menu-heading small{font-family:Georgia,serif;font-size:8px;letter-spacing:1.2px;color:#98a28e}
+.chapter-link{display:grid;grid-template-columns:30px minmax(0,1fr);column-gap:10px;row-gap:4px;align-items:center;padding:13px 11px;margin:0 0 7px;border:1px solid transparent;border-radius:6px;color:#6e8777;text-decoration:none;transition:background .2s,border-color .2s}
+.chapter-link:hover{background:#eef2e8;border-color:#a6b69a6b}
+.chapter-link.is-current{background:#e9efe59c;border-color:#99af9470}
+.chapter-link .chapter-link-number{grid-row:1/3;font-family:Georgia,serif;font-size:22px;color:#93a88d}
+.chapter-link-copy{display:flex;align-items:center;justify-content:space-between;gap:7px;min-width:0}
+.chapter-link-copy strong{font-family:var(--serif);font-size:14px;font-weight:400;letter-spacing:1px;white-space:nowrap}
+.chapter-link [data-chapter-status]{font-size:8px;letter-spacing:0;color:#98a18d;white-space:nowrap}
+.chapter-link.is-complete [data-chapter-status]{color:#6b9477}
+.chapter-link>small{font-size:9px;line-height:1.7;letter-spacing:.1px;color:#96a08e}
+.chapter-link.chapter-link-tide .chapter-link-number{color:#88a6b1}
+.chapter-menu-foot{margin:11px 3px 0;padding-top:12px;border-top:1px solid #8ca18b22;color:#9ca791;font-size:8px;letter-spacing:.6px;line-height:1.8}
+.chapter-next{text-decoration:none;justify-content:center}
+.win-buttons.has-next{display:grid;grid-template-columns:1fr 1fr;gap:11px;align-items:stretch;margin-top:24px}
+.win-buttons.has-next .primary-button{margin:0;justify-content:center;gap:10px;padding:13px 12px;font-size:11px;letter-spacing:1px}
+.win-buttons.has-next #replay-button{background:transparent;border-color:#9caf956b;color:#82967c;box-shadow:none}
+.win-buttons.has-next #replay-button:hover{background:#eff2e6}
+.win-buttons.has-next .text-button{grid-column:1/-1;margin:4px auto 0}
+.chapter-tide{--ink:#496874;--muted:#81979d;--green:#71959b;--line:#7c9ea02a;background:radial-gradient(ellipse at 77% 37%,#e7f0f0 0,transparent 51%),radial-gradient(ellipse at 43% 95%,#d8e9eb 0,transparent 44%),linear-gradient(135deg,#f1eee4,#e7ece8 62%,#dfe9eb);color:#4e6c73}
+.chapter-tide .brand>svg{stroke:#7398a0}
+.chapter-tide .topbar{border-bottom-color:#89a4a91d;background:linear-gradient(#edf0e7d6,#edf0e700)}
+.chapter-tide .chapter-toggle{color:#718f98}
+.chapter-tide .chapter-menu{color:#617e86;background:#f6faf6fa;border-color:#9db8be65}
+.chapter-tide .chapter-link.is-current{background:#e2edf0a1;border-color:#8cabb47a}
+.chapter-tide .view-nav button.active,.chapter-tide .view-nav button[aria-pressed=true]{background:#819fa6;color:#fffdf1}
+.chapter-tide .view-nav button.active:disabled,.chapter-tide .view-nav button[aria-pressed=true]:disabled{background:#819fa6;color:#fffdf1}
+.chapter-tide .intro h1{color:#4e737d}
+.chapter-tide .intro h1 span{color:#82a1a7}
+.chapter-tide .intro-english{color:#8aa0a8;letter-spacing:4px}
+.chapter-tide .intro-copy{color:#7b939a}
+.chapter-tide .primary-button{background:#759aa5;border-color:#759aa5;box-shadow:0 6px 22px #698c9518}
+.chapter-tide .primary-button:hover{background:#638b97}
+.chapter-tide .chapter-number{color:#8caab2}
+.chapter-tide .chapter-panel h2{color:#577b85}
+.chapter-tide .chapter-intro,.chapter-tide .objective p{color:#879d9e}
+.chapter-tide .objective h3{color:#688992}
+.chapter-tide .status-icon{color:#88a4ab}
+.chapter-tide .status-name{color:#809aa0}
+.chapter-tide .status-value{color:#7b979f}
+.chapter-tide .hint-text{color:#708d98;border-left-color:#a7bcc2;background:#f2f7f3b5}
+.chapter-tide .hint-button{color:#809ba1}
+.chapter-tide .mechanism-markers button{border-color:#91aeb783;color:#7295a0;background:#f6faf7ec}
+.chapter-tide .mechanism-markers button:hover,.chapter-tide .mechanism-markers button.active{background:#819fa7;color:#fffdf3}
+.chapter-tide .mechanism-panel{border-color:#a7bec16a;background:#f4f8f2f0}
+.chapter-tide .mechanism-panel h2{color:#63858e}
+.chapter-tide .mechanism-panel>p{color:#80969a}
+.chapter-tide .mechanism-options button{color:#6c8d96;border-color:#a6bfc468}
+.chapter-tide .mechanism-options button:hover:not(:disabled){background:#e6f0ef;border-color:#9db7bc}
+.chapter-tide .connection-status.connected{color:#799ba4}
+.chapter-tide .connection-status.connected>span:first-child{background:#83a7b0;box-shadow:0 0 0 4px #83a7b017}
+.chapter-tide .controls .instruction,.chapter-tide .control-hint{color:#89a1a6}
+.chapter-tide .audio-panel{background:#f5f8f2f7;border-color:#a5babe63}
+.chapter-tide .modal{background:#f4f8f2;color:#617f86;border-color:#b9cccb}
+.chapter-tide .modal::backdrop{background:#5977802d}
+.chapter-tide .modal p,.chapter-tide .help-modal li span{color:#859a9c}
+.chapter-tide .win-emblem,.chapter-tide .win-stats strong{color:#8faeb4}
+.chapter-tide .text-button{color:#8aa1a5}
+.chapter-tide .win-buttons.has-next #replay-button{background:#759aa5;border-color:#759aa5;color:#fffdf1}
+.chapter-tide .win-buttons.has-next #replay-button:hover{background:#638b97}
+.chapter-tide .win-buttons.has-next #return-first-link{background:transparent;border-color:#9bb7bc78;color:#809ca3;box-shadow:none}
+.chapter-tide .win-buttons.has-next #return-first-link:hover{background:#e6f0ef}
+@media(max-width:1180px){.chapter-toggle{height:34px;padding:0 10px;gap:5px;font-size:9px}.chapter-toggle .chapter-current{font-size:10px}.chapter-menu{width:282px;top:calc(100% + 12px)}.top-actions{gap:6px}}
+@media(max-height:670px){.chapter-menu{padding:14px}.chapter-link{padding:11px 10px}.win-buttons.has-next{margin-top:19px}.win-buttons.has-next .primary-button{padding:11px 10px}}
