@@ -14,7 +14,7 @@ const report={checks:[],errors:[],externalRequests:[],requestedAssets:[],archive
 function check(name,condition){assert.ok(condition,name);report.checks.push(name);console.log('PASS '+name);}
 const list=directory=>readdirSync(directory,{withFileTypes:true}).flatMap(d=>d.isDirectory()?list(resolve(directory,d.name)):[resolve(directory,d.name)]);
 const files=list(root);report.fileCount=files.length;
-check('首页与第二关页面都位于ZIP根目录',files.includes(resolve(root,'index.html'))&&files.includes(resolve(root,'second.html')));
+check('三关页面都位于ZIP根目录',['index.html','second.html','third.html'].every(name=>files.includes(resolve(root,name))));
 check('仅运行资源与部署说明，没有工程依赖或托管元数据',files.length===manifest.files.length+1&&!files.some(f=>/[\\/](?:\.git|\.openai|node_modules)[\\/]/.test(f)));
 check('文件数量和单文件大小符合Pages拖放要求',files.length<=1000&&files.every(f=>statSync(f).size<25*1024*1024));
 for(const item of manifest.files){const bytes=readFileSync(resolve(root,item.name));check('ZIP内容一致 '+item.name,createHash('sha256').update(bytes).digest('hex')===item.sha256);}
@@ -56,6 +56,13 @@ try{
  await page.locator('#help-button').click();check('独立包帮助可打开',await page.locator('#help-dialog').isVisible());await page.locator('#help-dialog .primary-button').click();
  await page.locator('#audio-button').click();check('独立包声音设置可打开',await page.locator('#audio-panel').isVisible());await page.locator('#audio-close').click();
  await page.locator('#overview-button').click();await settle();await page.mouse.move(3,3);await page.screenshot({path:'qa/cloudflare-chapters-preview.png',fullPage:true});
+ await page.locator('#chapter-menu-button').click();await page.locator('[data-chapter-link="3"]').click();await page.waitForURL('**/third.html');await ready();
+ check('独立包真实导航到第三关WebGL',await page.title()==='云阶 · 倒悬星庭'&&await page.evaluate(()=>window.cloudSteps.chapter===3&&window.cloudSteps.renderInfo.webgl));
+ await page.locator('#start-button').click();await settle();
+ await page.locator('[data-kind="tower"]').click();await page.locator('[data-mechanism="tower"][data-value="1"]').click();await settle();
+ await page.locator('#mechanism-close').click();
+ await page.locator('[data-kind="cabLow"]').click();await page.locator('[data-mechanism="cabLow"][data-value="1"]').click();await settle();
+ check('解压包可真实进入转角舱并贴墙',await page.evaluate(()=>window.cloudSteps.snapshot().cabLow===1&&window.cloudSteps.actorPose.actualUp.x>.999));
  await page.locator('#chapter-menu-button').click();await page.locator('[data-chapter-link="1"]').click();await page.waitForURL('**/index.html');await ready();
  check('独立包可以返回第一关',await page.title()==='云阶 · 折影之塔');
  check('运行未请求原Sites或其他外部域名',report.externalRequests.length===0);

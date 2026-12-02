@@ -1,5 +1,7 @@
 const STORAGE_KEY = 'cloudsteps-progress-v1';
-const currentChapter = Number(document.body.dataset.chapter) === 2 ? 2 : 1;
+const chapterNumbers = [1, 2, 3];
+const requestedChapter = Number(document.body.dataset.chapter);
+const currentChapter = chapterNumbers.includes(requestedChapter) ? requestedChapter : 1;
 const toggle = document.getElementById('chapter-menu-button');
 const menu = document.getElementById('chapter-menu');
 let progress = readProgress();
@@ -8,7 +10,7 @@ function readProgress() {
   try {
     const stored = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
     const completed = Array.isArray(stored?.completed)
-      ? [...new Set(stored.completed.filter(value => value === 1 || value === 2))]
+      ? [...new Set(stored.completed.filter(value => chapterNumbers.includes(value)))]
       : [];
     return { version: 1, completed };
   } catch {
@@ -29,13 +31,12 @@ function renderProgress() {
     if (status) status.textContent = complete ? (isCurrent ? '已完成 · 当前' : '已完成') : (isCurrent ? '当前关卡' : '可进入');
   });
   const overall = document.getElementById('chapter-progress');
-  if (overall) overall.textContent = progress.completed.length === 2 ? '两段旅程，均已完成' : '按自己的节奏，继续旅程';
+  if (overall) overall.textContent = `已完成 ${progress.completed.length} / ${chapterNumbers.length} 关`;
 }
 
 function markComplete(chapter) {
   if (progress.completed.includes(chapter)) return;
-  progress.completed.push(chapter);
-  progress.completed.sort();
+  progress.completed = [...new Set([...readProgress().completed, ...progress.completed, chapter])].sort((a, b) => a - b);
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(progress)); } catch { /* Navigation and play stay available when storage is denied. */ }
   renderProgress();
 }

@@ -1,12 +1,14 @@
-# 云阶 · 双章旅程
+# 云阶
 
-电脑浏览器中的原创 3D 空间解谜游戏。第一关「折影之塔」保留三方向错视、双层反向旋桥与石像供能；第二关「潮汐回廊」加入对重潮台、可携带棱镜和两道闸门的回程规划。
+电脑浏览器中的原创 3D 空间解谜游戏。第一关「折影之塔」有双层反向旋桥和石像供能。第二关「潮汐回廊」需要操作对重潮台，带着同一枚棱镜往返两道闸门。第三关「倒悬星庭」可以在地面、侧墙和天花板上行走，并把走过的墙板翻成通往星门的桥。
 
-公开试玩：<https://cloud-steps-garden.dewytoast19.chatgpt.site/>
+公开试玩 <https://cloud-steps-garden.chenchuanxin2024.chatgpt.site/>
 
-第二关直达：<https://cloud-steps-garden.dewytoast19.chatgpt.site/second.html>
+第二关 <https://cloud-steps-garden.chenchuanxin2024.chatgpt.site/second>
 
-两页顶部的“关卡”菜单都可直接选择关卡。第一关通关后有“前往第二关”入口；已经玩过第一关的玩家可直接进入第二关。完成标记保存在当前浏览器，浏览器拒绝存储时仍可正常进入和游玩。
+第三关 <https://cloud-steps-garden.chenchuanxin2024.chatgpt.site/third>
+
+顶部的“关卡”菜单可直接选择任意一关。前两关通关后可前往下一关。完成标记保存在当前浏览器，浏览器拒绝存储时仍可正常进入和游玩。
 
 ## 操作
 
@@ -20,7 +22,7 @@
 - 第一关 R：转动入口云桥。
 - “听一条线索”按主动请求逐级展开。帮助弹窗暂停行走与机关运动。
 
-两关均需实际走进光门终点，操作机关本身不会直接通关。没有反应速度要求或限时失败。
+每关都要实际走进光门才算通关。可以慢慢观察和试错。
 
 ## 第二关机关
 
@@ -32,19 +34,26 @@ A、B 两座潮台由配重链连接：低潮 A 在下层、B 在上层；平潮
 
 西闸需要西槽供能与高潮水压；东闸需要东槽供能、B 台停在上层。从闸内扣住卡扣，可以在断能时保留通路，并分别打开返回斜梯与三纹短板，让同一枚棱镜继续转运。两道闸门都固定后，将棱镜送入冠槽，再从正确方向跨过日纹接口抵达归门。
 
+## 第三关机关
+
+旅人站在转角舱内时，可以随脚下的舱板转动四分之一圈。下舱连接地面与侧墙，上舱连接侧墙与天花板。抵达天花板后，可以选择「仰视」看清脚下的星廊。
+
+地面、墙面和顶面各有一个转塔手轮，三面廊板会随着同一个转塔档位改变。竖起的星纹廊板可以贴墙登高。到另一侧的翻板台后，可把这块板翻成水平的倒悬桥。顶面两组同纹接口需要从各自的观察方向对齐。
+
 ## 开发与部署
 
-本地运行 `node server.mjs`，打开 <http://127.0.0.1:4173/> 或 <http://127.0.0.1:4173/second.html>。浏览器游玩无需安装 Node；这个命令只用于本地 HTTP 预览。
+本地运行 `node server.mjs`，打开 <http://127.0.0.1:4173/>，然后使用关卡菜单。也可直接打开 `/second.html` 或 `/third.html`。
 
-Cloudflare 两关部署包为 `云阶-第一二关-Cloudflare-Pages.zip`，根目录直接有 index.html 和 second.html，包含中文部署说明、相对资源依赖及 Three.js MIT 许可证。可用 Pages 的 Direct Upload 上传。旧版单关 ZIP 和旧单文件保留，不覆盖。
+Cloudflare 部署包为 `云阶-三关完整版-Cloudflare-Pages.zip`，根目录包含 index.html、second.html 和 third.html，并附中文部署说明及 Three.js MIT 许可证。可用 Pages 的 Direct Upload 上传。
 
 主要源码：
 
 - `dist/main.js`、`tower-layout.js`、`tower-state.js`、`tower-scene.js`：第一关。
 - `dist/second-main.js`、`tide-layout.js`、`tide-state.js`、`tide-scene.js`：第二关。
+- `dist/third-main.js`、`star-state.js`、`star-scene.js`：第三关。
 - `dist/scene-kit.js`：第二关生产场景与几何验证共用的构建器及旅人模型。
 - `dist/chapters.js`、`chapters.css`：关卡导航、完成标记和第二关界面配色。
-- `scripts/export-cloudflare.mjs`：递归收集两页依赖并导出部署包。
+- `scripts/export-cloudflare.mjs`：递归收集三页依赖并导出部署包。
 
 检查命令：
 

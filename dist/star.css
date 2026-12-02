@@ -1,0 +1,188 @@
+.chapter-star {
+  --ink: #f0e9ff;
+  --muted: #cbc1df;
+  --line: #d3c1fa36;
+  --star-accent: #e9b88a;
+  --star-text: #e8dff6;
+  --star-muted: #c4b9da;
+  --star-panel: #27263bf6;
+  background: radial-gradient(ellipse at 68% 40%, #353654 0%, #24263c 49%, #191b2d 90%);
+  color: var(--star-text);
+  color-scheme: dark;
+}
+
+.chapter-star :is(button, a, input, #scene):focus-visible {
+  outline-color: var(--star-accent);
+}
+.chapter-star .topbar {
+  background: #1d2034ba;
+  border-bottom-color: var(--line);
+}
+.chapter-star .brand > svg { stroke: var(--star-accent); }
+.chapter-star .brand small { opacity: .8; }
+.chapter-star :is(.icon-button, .chapter-toggle, .view-nav) {
+  background: #35354d;
+  border-color: #bfb0e34a;
+  color: var(--star-text);
+}
+.chapter-star :is(.icon-button, .chapter-toggle):is(:hover, .active, [aria-expanded=true]) {
+  background: #504561;
+  color: #fff6ef;
+}
+.chapter-star .view-label,
+.chapter-star .view-nav button { color: var(--star-muted); }
+.chapter-star .view-nav button:is(.active, [aria-pressed=true]),
+.chapter-star .view-nav button:is(.active, [aria-pressed=true]):disabled,
+.chapter-star .view-nav button:not(:disabled):hover {
+  background: #d4b8eb;
+  color: #282039;
+}
+.chapter-star .view-nav button:disabled { opacity: .65; }
+.chapter-star .view-nav button.active:disabled { opacity: 1; }
+.chapter-star .chapter-current, .chapter-star .chapter-number { color: var(--star-accent); }
+.chapter-star :is(.chapter-menu, .mechanism-panel, .audio-panel, .modal) {
+  color: var(--star-text);
+  background: var(--star-panel);
+  border-color: var(--line);
+  box-shadow: 0 12px 38px #100e2090;
+}
+.chapter-star .chapter-link {
+  color: var(--star-text);
+}
+.chapter-star .chapter-link:is(.is-current, :hover) {
+  background: #3f3854;
+  border-color: #c2abd273;
+}
+.chapter-star .chapter-link [data-chapter-status],
+.chapter-star .chapter-link > small,
+.chapter-star .chapter-menu-foot { color: var(--star-muted); }
+.chapter-star .chapter-link.is-complete [data-chapter-status] { color: #e9c7a7; }
+
+.chapter-star .intro h1 {
+  color: #fff4ef;
+  font-size: clamp(2.8rem, 4.5vw, 4.5rem);
+  letter-spacing: .08em;
+  line-height: 1.16;
+}
+.chapter-star .intro h1 span { display: block; color: #d5b8ee; }
+.chapter-star .intro-copy {
+  color: var(--star-muted);
+  font-family: system-ui, sans-serif;
+  font-size: .93rem;
+  letter-spacing: 0;
+  line-height: 1.75;
+}
+.chapter-star .intro-note { color: var(--star-muted); font-size: .78rem; }
+.chapter-star .primary-button {
+  background: var(--star-accent);
+  border-color: var(--star-accent);
+  color: #2a2137;
+  font-size: .875rem;
+}
+.chapter-star .primary-button:hover { background: #f2cba6; }
+.chapter-star .chapter-panel h2,
+.chapter-star .mechanism-panel h2,
+.chapter-star .modal h2 {
+  color: #f6ebfc;
+}
+.chapter-star .objective h3 { color: #f1d2b6; font-size: .95rem; }
+.chapter-star .objective p { color: var(--star-muted); font-size: .84rem; line-height: 1.7; }
+.chapter-star .journal-heading b,
+.chapter-star .section-label,
+.chapter-star .status-name,
+.chapter-star .status-value { color: var(--star-muted); font-size: .82rem; letter-spacing: 0; }
+.chapter-star .status-value { color: #f1dff5; }
+.chapter-star .status-icon { color: var(--star-accent); }
+.chapter-star .hint-button { color: #f1d2b6; font-size: .85rem; }
+.chapter-star .hint-button:hover { color: #fff0de; background: #ffffff13; }
+.chapter-star .hint-text {
+  background: #48405b;
+  border-color: var(--star-accent);
+  color: #f2e1fa;
+  font-size: .83rem;
+  line-height: 1.65;
+}
+.chapter-star .mechanism-markers button {
+  background: #302a43fa;
+  border-color: #ebc6a0a0;
+  color: #f6dfc9;
+  box-shadow: 0 2px 12px #100e205c;
+}
+.chapter-star .mechanism-markers button:is(:hover,.active) {
+  background: #edcaaa;
+  border-color: #edcaaa;
+  color: #34233c;
+}
+.chapter-star .marker-label { font-size: .75rem; letter-spacing: 0; }
+.star-marker-leader {
+  position: absolute;
+  height: 0;
+  border-top: 1px dashed #f1d3b39c;
+  transform-origin: left center;
+  pointer-events: none;
+}
+.chapter-star .mechanism-panel > p,
+.chapter-star .modal :is(p, .modal-note, li, li > span),
+.chapter-star .panel-heading {
+  color: var(--star-muted);
+  font-size: .85rem;
+  line-height: 1.65;
+}
+.chapter-star .mechanism-options button {
+  background: #3a344d;
+  border-color: #d3b7f257;
+  color: #f1e7fa;
+}
+.chapter-star .mechanism-options button:not(:disabled):hover {
+  background: #564665;
+  border-color: #edd0f5;
+}
+.chapter-star .mechanism-options button[aria-pressed=true],
+.chapter-star .mechanism-options button[data-active=true] {
+  background: #cdb0e0;
+  color: #2e203c;
+}
+.chapter-star .mechanism-options button strong { font-size: .88rem; }
+.chapter-star .mechanism-options button small { font-size: .78rem; }
+.chapter-star .instruction,
+.chapter-star .control-hint,
+.chapter-star .connection-status,
+.chapter-star .loading {
+  color: var(--star-muted);
+}
+.chapter-star .instruction { font-size: .88rem; letter-spacing: 0; }
+.chapter-star .control-hint { font-size: .76rem; }
+.chapter-star .connection-status { font-size: .76rem; }
+.chapter-star .connection-status.connected { color: #f5cfab; }
+.chapter-star .connection-status.connected > span:first-child { background: var(--star-accent); }
+.chapter-star .toast {
+  background: #352b46;
+  border-color: var(--line);
+  color: #fff3e4;
+  font-size: .85rem;
+}
+.chapter-star .modal::backdrop { background: #191327a6; }
+.chapter-star .win-stats :is(strong, span) { color: #ead0ed; }
+.chapter-star .text-button { color: var(--star-muted); }
+.chapter-star .win-buttons.has-next #replay-button {
+  background: var(--star-accent);
+  border-color: var(--star-accent);
+  color: #2a2137;
+}
+.chapter-star .win-buttons.has-next #return-second-link {
+  background: transparent;
+  border-color: #cdb0e088;
+  color: var(--star-text);
+}
+.chapter-star .webgl-error {
+  background: #382840;
+  border-color: var(--line);
+  color: #f0d8f6;
+}
+
+@media (max-height: 670px) {
+  .chapter-star .journal-status { margin-top: 12px; }
+  .chapter-star .objective p,
+  .chapter-star .hint-text { font-size: .8rem; }
+  .chapter-star .instruction { font-size: .8rem; }
+}

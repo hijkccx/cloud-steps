@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#202335">
+  <meta name="description" content="第三关 · 倒悬星庭。乘转角舱走上侧墙与顶面，重组立方庭院里的道路。云阶原创 3D 空间解谜游戏。">
+  <title>云阶 · 倒悬星庭</title>
+  <link rel="icon" type="image/svg+xml" href="./icon.svg">
+  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./chapters.css">
+  <link rel="stylesheet" href="./star.css">
+</head>
+<body class="chapter-star" data-chapter="3">
+  <svg class="svg-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+    <symbol id="i-logo" viewBox="0 0 32 32"><path d="m16 3 12 7-12 7L4 10zM4 16l12 7 12-7M4 22l12 7 12-7"/></symbol>
+    <symbol id="i-sound" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4zM15 8a6 6 0 0 1 0 8M18 5a10 10 0 0 1 0 14"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 2 8M3 4v6h6"/></symbol>
+    <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 4 2c-1 .7-1.5 1-1.5 2.5M12 16.5v.2"/></symbol>
+    <symbol id="i-rotate" viewBox="0 0 32 32"><path d="M26 14a10 10 0 1 0-3 10M26 6v8h-8"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-note" viewBox="0 0 24 24"><path d="M9 18V5l11-2v13M9 8l11-2"/><ellipse cx="5.5" cy="18.5" rx="3.5" ry="2.5"/><ellipse cx="16.5" cy="16.5" rx="3.5" ry="2.5"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M19 5l-1.5 1.5M6.5 17.5 5 19"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.2A8.5 8.5 0 0 1 9.8 4 8.5 8.5 0 1 0 20 14.2Z"/></symbol>
+    <symbol id="i-power" viewBox="0 0 24 24"><path d="m13.5 2-8 12H11l-.5 8 8-12H13z"/></symbol>
+    <symbol id="i-path" viewBox="0 0 24 24"><path d="M5 19v-6a4 4 0 0 1 4-4h7M13 5l4 4-4 4M3 19h4"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="2.5"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="m12 3 2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2Z"/></symbol>
+    <symbol id="i-undo" viewBox="0 0 24 24"><path d="m9 5-6 5 6 5M3 10h10a7 7 0 0 1 7 7v2"/></symbol>
+    <symbol id="i-stone" viewBox="0 0 24 24"><path d="m7 21-2-9 3-8h8l3 8-2 9zM5 12h14M8 4l4 8 4-8M12 12v9"/></symbol>
+    <symbol id="i-gate" viewBox="0 0 24 24"><path d="M5 21V10a7 7 0 0 1 14 0v11M8 21V10a4 4 0 0 1 8 0v11M3 21h18M10 14h4"/></symbol>
+  </defs></svg>
+
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="云阶首页"><svg><use href="#i-logo"/></svg><span>云阶<small>CLOUD STEPS</small></span></a>
+    <nav class="view-nav" aria-label="倒悬星庭的观察方向">
+      <span class="view-label">观察方向</span>
+      <button type="button" data-view="0" class="active" aria-pressed="true" title="从斜上方观察（Q / E 切换）"><span class="view-index">Ⅰ</span> 斜上</button>
+      <button type="button" data-view="1" aria-pressed="false" title="从庭院西侧观察（Q / E 切换）"><span class="view-index">Ⅱ</span> 西侧</button>
+      <button type="button" data-view="2" aria-pressed="false" title="从顶板下方仰视（Q / E 切换）"><span class="view-index">Ⅲ</span> 仰视</button>
+      <span class="nav-divider" aria-hidden="true"></span>
+      <button id="overview-button" type="button" aria-pressed="false" title="查看整座星庭（0）"><kbd>0</kbd> 全景</button>
+      <button id="camera-follow" type="button" class="follow-button" aria-pressed="true" title="跟随旅人（F）"><svg><use href="#i-eye"/></svg><span>跟随</span></button>
+    </nav>
+    <div class="top-actions">
+      <div class="chapter-switcher">
+        <button id="chapter-menu-button" class="chapter-toggle" type="button" aria-expanded="false" aria-controls="chapter-menu" aria-label="选择关卡">关卡 <span class="chapter-current">03</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></button>
+        <nav id="chapter-menu" class="chapter-menu" aria-label="选择旅程关卡" hidden>
+          <div class="chapter-menu-heading">选择关卡</div>
+          <a class="chapter-link" href="./index.html" data-chapter-link="1"><span class="chapter-link-number">01</span><span class="chapter-link-copy"><strong>折影之塔</strong><span data-chapter-status>可进入</span></span><small>让远近相接，重组高塔的归路。</small></a>
+          <a class="chapter-link chapter-link-tide" href="./second.html" data-chapter-link="2"><span class="chapter-link-number">02</span><span class="chapter-link-copy"><strong>潮汐回廊</strong><span data-chapter-status>可进入</span></span><small>带上唯一的棱镜，穿过沉浮的回廊。</small></a>
+          <a class="chapter-link chapter-link-star is-current" href="./third.html" data-chapter-link="3" aria-current="page"><span class="chapter-link-number">03</span><span class="chapter-link-copy"><strong>倒悬星庭</strong><span data-chapter-status>当前关卡</span></span><small>沿侧墙和顶面，走向倒悬的光门。</small></a>
+          <p id="chapter-progress" class="chapter-menu-foot">已完成 0 / 3 关</p>
+        </nav>
+      </div>
+      <button id="undo-button" class="icon-button" title="撤销上一步（Z）" aria-label="撤销上一步" disabled><svg><use href="#i-undo"/></svg></button>
+      <button id="help-button" class="icon-button" title="玩法与快捷键" aria-label="玩法与快捷键"><svg><use href="#i-help"/></svg></button>
+      <button id="audio-button" class="icon-button" title="音乐与音效" aria-label="音乐与音效" aria-expanded="false" aria-controls="audio-panel"><svg><use href="#i-sound"/></svg></button>
+      <button id="reset-button" class="icon-button" title="重新开始" aria-label="重新开始"><svg><use href="#i-reset"/></svg></button>
+    </div>
+  </header>
+
+  <main>
+    <div id="scene" role="application" aria-label="倒悬星庭 3D 场景。点击道路行走，在固定操作点调整转塔，登上转角舱换到侧墙或顶面。" tabindex="0"></div>
+    <div id="mechanism-markers" class="mechanism-markers" aria-label="星庭中的机关"></div>
+
+    <section id="intro" class="intro" aria-labelledby="game-title">
+      <h1 id="game-title">倒悬<span>星庭</span></h1>
+      <p class="intro-copy">从地面走上侧墙，<br>再沿天花板走向倒挂的光门。</p>
+      <button id="start-button" class="primary-button">进入星庭</button>
+      <span class="intro-note">云阶 · 第三关</span>
+    </section>
+
+    <aside id="chapter-panel" class="chapter-panel" aria-label="探索日志">
+      <div class="journal-heading"><span class="chapter-number">03</span><span><b>探索日志</b></span></div>
+      <h2>倒悬星庭</h2>
+      <section class="objective" aria-live="polite" aria-atomic="true">
+        <span class="section-label"><i></i> 当前目标</span>
+        <h3 id="objective-title">接通地面转角舱</h3>
+        <p id="objective-detail">观察中央转塔与脚下的路，找到通向铜色转角舱的路径。</p>
+      </section>
+      <div class="journal-status" aria-label="星庭机关状态">
+        <div class="journal-row"><span class="status-icon"><svg><use href="#i-eye"/></svg></span><span class="status-name">目光</span><span id="view-status" class="status-value">斜上</span></div>
+        <div class="journal-row"><span class="status-icon"><svg><use href="#i-power"/></svg></span><span class="status-name">行走面</span><span id="face-status" class="status-value">地面</span></div>
+        <div class="journal-divider"></div>
+        <div class="journal-row"><span class="status-icon"><svg><use href="#i-stone"/></svg></span><span class="status-name">转塔</span><span id="tower-status" class="status-value">初始档位</span></div>
+        <div class="journal-row"><span class="status-icon"><svg><use href="#i-rotate"/></svg></span><span class="status-name">廊板</span><span id="panel-status" class="status-value">墙面</span></div>
+      </div>
+      <div class="hint-area"><button id="hint-button" class="hint-button" type="button" aria-controls="hint-text"><svg><use href="#i-spark"/></svg> 听一条线索 <span>＋</span></button><p id="hint-text" class="hint-text" role="status" hidden></p></div>
+    </aside>
+
+    <aside id="mechanism-panel" class="mechanism-panel" aria-labelledby="mechanism-title" hidden>
+      <div class="mechanism-heading"><span class="section-label">星庭机关</span><button id="mechanism-close" class="small-close" aria-label="关闭机关面板"><svg><use href="#i-close"/></svg></button></div>
+      <h2 id="mechanism-title">机关</h2>
+      <p id="mechanism-description"></p>
+      <div id="mechanism-options" class="mechanism-options"></div>
+    </aside>
+
+    <div id="connection-status" class="connection-status"><span></span><span id="connection-text">等待转塔停靠</span></div>
+    <div id="loading" class="loading"><span></span> 正在载入倒悬星庭…</div>
+    <div id="webgl-error" class="webgl-error" hidden>暂时无法打开 3D 画面。请使用支持 WebGL 的电脑浏览器，并开启硬件加速后重新打开。</div>
+
+    <div id="controls" class="controls">
+      <p id="instruction" class="instruction" aria-live="polite">点击道路行走，走近机关后操作。</p>
+      <div class="control-row">
+        <span class="control-hint"><span class="mouse-dot"></span> 点击道路行走</span>
+        <span class="control-separator" aria-hidden="true"></span>
+        <span class="control-hint perspective-hint"><span class="keycap">Q</span><span class="keycap">E</span> 观景台换向</span>
+        <span class="control-hint undo-hint"><span class="keycap">Z</span> 撤销</span>
+      </div>
+    </div>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  </main>
+
+  <p class="desktop-note">建议使用宽度至少 960 像素的电脑浏览器窗口游玩。</p>
+
+  <section id="audio-panel" class="audio-panel" aria-label="声音设置" hidden>
+    <div class="panel-heading"><span><svg><use href="#i-note"/></svg> 声音设置</span><button id="audio-close" class="small-close" aria-label="关闭声音设置"><svg><use href="#i-close"/></svg></button></div>
+    <label class="toggle-row">背景音乐 <input id="music-toggle" type="checkbox" role="switch"><span class="switch-track"></span></label>
+    <label class="toggle-row">交互音效 <input id="sfx-toggle" type="checkbox" role="switch"><span class="switch-track"></span></label>
+    <label class="volume-row" for="volume">音量 <span id="volume-value">55%</span></label><input id="volume" type="range" min="0" max="100" value="55" aria-label="总音量">
+  </section>
+
+  <dialog id="help-dialog" class="modal help-modal" aria-labelledby="help-title">
+    <button class="dialog-close small-close" data-close="help-dialog" aria-label="关闭玩法提示"><svg><use href="#i-close"/></svg></button>
+    <h2 id="help-title">如何在星庭中行走</h2>
+    <ol>
+      <li><b>登上转角舱，改变行走面</b><span>走进转角舱后转动平台。等平台停稳，旅人就能沿接通的侧墙或顶面行走。</span></li>
+      <li><b>从固定操作台调整转塔</b><span>一个档位会同时改变多面的道路。转动前可以观察另外两面的出口。</span></li>
+      <li><b>从顶面翻转廊板</b><span>到固定操作点，再翻转曾沿墙走过的廊板。注意转动后哪两端能接成桥。</span></li>
+      <li><b>寻找纹样相同的桥头</b><span>切换视角，观察同纹样的桥头。两端在画面中完整接合时，就能沿当前行走面穿过接缝。</span></li>
+    </ol>
+    <p class="modal-note"><kbd>Q</kbd><kbd>E</kbd> 在观景台切换方向　<kbd>Z</kbd> 撤销<br><kbd>0</kbd> 查看整座星庭　<kbd>F</kbd> 跟随旅人　鼠标滚轮缩放</p>
+    <button class="primary-button" data-close="help-dialog">继续探索</button>
+  </dialog>
+
+  <dialog id="win-dialog" class="modal win-modal" aria-labelledby="win-title">
+    <h2 id="win-title">已抵达倒悬光门</h2><p>第三关完成</p>
+    <div class="win-stats"><div><strong id="win-steps">0</strong><span>段旅程</span></div><div><strong id="win-rotations">0</strong><span>次转动</span></div><div><strong id="win-time">—</strong><span>探索时间</span></div><div><strong id="win-actions">0</strong><span>次机关操作</span></div></div>
+    <div class="win-buttons has-next"><button id="replay-button" class="primary-button">重玩第三关</button><a id="return-second-link" class="primary-button chapter-next" href="./second.html">返回第二关</a><button id="stay-button" class="text-button">留在星庭</button></div>
+  </dialog>
+  <noscript><p class="webgl-error">这个游戏需要开启 JavaScript。</p></noscript>
+  <script type="module" src="./third-main.js"></script>
+  <script type="module" src="./chapters.js"></script>
+</body>
+</html>

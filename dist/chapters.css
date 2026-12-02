@@ -1,4 +1,4 @@
-/* Two independent chapters share one quiet desktop frame. */
+/* Shared chapter navigation and chapter two's palette. */
 .chapter-switcher{position:relative;flex:none}
 .chapter-toggle{height:36px;display:flex;align-items:center;gap:7px;padding:0 12px;border:1px solid #83998a3b;border-radius:22px;background:#faf8f05e;color:#718a7c;font-size:10px;letter-spacing:1px;white-space:nowrap}
 .chapter-toggle:hover,.chapter-toggle[aria-expanded=true]{background:#fdfcf5;border-color:#8ca58f;color:#4e7162}
@@ -17,6 +17,7 @@
 .chapter-link.is-complete [data-chapter-status]{color:#6b9477}
 .chapter-link>small{font-size:9px;line-height:1.7;letter-spacing:.1px;color:#96a08e}
 .chapter-link.chapter-link-tide .chapter-link-number{color:#88a6b1}
+.chapter-link.chapter-link-star .chapter-link-number{color:#a085b7}
 .chapter-menu-foot{margin:11px 3px 0;padding-top:12px;border-top:1px solid #8ca18b22;color:#9ca791;font-size:8px;letter-spacing:.6px;line-height:1.8}
 .chapter-next{text-decoration:none;justify-content:center}
 .win-buttons.has-next{display:grid;grid-template-columns:1fr 1fr;gap:11px;align-items:stretch;margin-top:24px}
@@ -24,6 +25,9 @@
 .win-buttons.has-next #replay-button{background:transparent;border-color:#9caf956b;color:#82967c;box-shadow:none}
 .win-buttons.has-next #replay-button:hover{background:#eff2e6}
 .win-buttons.has-next .text-button{grid-column:1/-1;margin:4px auto 0}
+.win-buttons.has-next .win-secondary{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:16px;margin-top:3px}
+.win-buttons.has-next .win-secondary .text-button{margin:0;padding:7px 0;text-decoration:none}
+.win-buttons.has-next .win-secondary a:hover{text-decoration:underline}
 .chapter-tide{--ink:#496874;--muted:#81979d;--green:#71959b;--line:#7c9ea02a;background:radial-gradient(ellipse at 77% 37%,#e7f0f0 0,transparent 51%),radial-gradient(ellipse at 43% 95%,#d8e9eb 0,transparent 44%),linear-gradient(135deg,#f1eee4,#e7ece8 62%,#dfe9eb);color:#4e6c73}
 .chapter-tide .brand>svg{stroke:#7398a0}
 .chapter-tide .topbar{border-bottom-color:#89a4a91d;background:linear-gradient(#edf0e7d6,#edf0e700)}
@@ -63,9 +67,7 @@
 .chapter-tide .modal p,.chapter-tide .help-modal li span{color:#859a9c}
 .chapter-tide .win-emblem,.chapter-tide .win-stats strong{color:#8faeb4}
 .chapter-tide .text-button{color:#8aa1a5}
-.chapter-tide .win-buttons.has-next #replay-button{background:#759aa5;border-color:#759aa5;color:#fffdf1}
-.chapter-tide .win-buttons.has-next #replay-button:hover{background:#638b97}
-.chapter-tide .win-buttons.has-next #return-first-link{background:transparent;border-color:#9bb7bc78;color:#809ca3;box-shadow:none}
-.chapter-tide .win-buttons.has-next #return-first-link:hover{background:#e6f0ef}
+.chapter-tide .win-buttons.has-next #replay-button{background:transparent;border-color:#9bb7bc78;color:#668691;box-shadow:none}
+.chapter-tide .win-buttons.has-next #replay-button:hover{background:#e6f0ef}
 @media(max-width:1180px){.chapter-toggle{height:34px;padding:0 10px;gap:5px;font-size:9px}.chapter-toggle .chapter-current{font-size:10px}.chapter-menu{width:282px;top:calc(100% + 12px)}.top-actions{gap:6px}}
 @media(max-height:670px){.chapter-menu{padding:14px}.chapter-link{padding:11px 10px}.win-buttons.has-next{margin-top:19px}.win-buttons.has-next .primary-button{padding:11px 10px}}
