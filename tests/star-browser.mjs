@@ -125,6 +125,34 @@ async function verifyCabinTurn(kind, fromUp, toUp) {
   check(kind + ' 停稳后人物转到预期行走面', near(await page.evaluate(() => window.cloudSteps.actorPose.actualUp), toUp));
 }
 
+async function verifyShuttleTravel() {
+  await openControl('rail', 'shuttle');
+  const option = value => page.locator('[data-mechanism="rail"][data-value="' + value + '"]');
+  check('星轨滑车从入口站只能移到相邻的中站', (await option(2).isDisabled()) && (await option(1).isEnabled()));
+  await option(1).click();
+  await wait(() => {
+    const api = window.cloudSteps;
+    const rail = api.mechanisms.shuttle.rail;
+    return api.snapshot().mechanism?.kind === 'rail' && rail > .12 && rail < .88;
+  });
+  const travelling = await page.evaluate(() => ({
+    pose: window.cloudSteps.actorPose,
+    shuttle: window.cloudSteps.mechanisms.shuttle,
+    state: window.cloudSteps.snapshot(),
+  }));
+  check('横移时人物脚底随实际滑车走', near(travelling.pose.logical, travelling.shuttle.position));
+  check('横移时仍保持倒悬朝向和支撑法线', near(travelling.pose.actualUp, { x: 0, y: -1, z: 0 }) &&
+    near(travelling.pose.actualUp, travelling.shuttle.up));
+  check('横移中未提前提交停靠站', travelling.state.rail === 0 && travelling.state.mechanism?.value === 1);
+  await finishAction('rail', 1);
+}
+
+async function checkClutchLink(expected) {
+  const link = await page.evaluate(() => window.cloudSteps.mechanisms.clutchLink);
+  check(expected ? '实物联锁桥已延伸并接上中站' : '实物联锁桥仍收回并断开中站',
+    link.open === expected && (expected ? link.extension > .99 : link.extension < .95));
+}
+
 async function checkSeam(id, expected) {
   const seam = await page.evaluate(seamId => window.cloudSteps.renderInfo.seams.find(item => item.id === seamId), id);
   check(id + (expected ? ' 在指定方向对齐并连通' : ' 换向前保持关闭'), seam.active === expected && (expected ? seam.pixels < .75 : seam.pixels > 4));
@@ -194,14 +222,37 @@ try {
   await checkSeam('roofSeam', false);
   await setView(2);
   await checkSeam('roofSeam', true);
-  await clickRoad('foldWheel');
-  await capture('roof');
+  await clickRoad('railEntry');
   check('换视角经过双纹接口仍在倒悬行走面', (await snapshot()).face === 'roof' &&
     near(await page.evaluate(() => window.cloudSteps.actorPose.actualUp), { x: 0, y: -1, z: 0 }));
+  await verifyShuttleTravel();
+  await checkClutchLink(false);
+  const beforeBlockedWalk = await snapshot();
+  await clickRoad('foldWheel', false);
+  await settle();
+  const afterBlockedWalk = await snapshot();
+  check('实际点击断开的翻板路时，旅人留在滑车且收到断路提示',
+    afterBlockedWalk.position === beforeBlockedWalk.position && !afterBlockedWalk.moving &&
+    afterBlockedWalk.steps === beforeBlockedWalk.steps && Boolean(afterBlockedWalk.lastError) &&
+    (await page.locator('#toast').textContent()).includes(afterBlockedWalk.lastError));
+  await act('rail', 2, 'shuttle');
+  await act('clutch', 1, 'clutchWheel');
+  await checkClutchLink(true);
+  await closePanel();
+  await page.keyboard.press('z');
+  await settle();
+  check('撤销联锁同步还原站台与翻板通路', (await snapshot()).clutch === 0 &&
+    (await snapshot()).position === 'clutchWheel');
+  await checkClutchLink(false);
+  await act('clutch', 1, 'clutchWheel');
+  await act('rail', 1, 'shuttle');
+  await clickRoad('foldWheel');
+  await capture('roof');
   const wallPanelAngle = await page.evaluate(() => window.cloudSteps.mechanisms.panel.angle);
   await act('panel', 1, 'foldWheel');
   check('翻板动作结束仍需接通转塔和星门路段', !(await snapshot()).won &&
     Math.abs(Math.abs(await page.evaluate(() => window.cloudSteps.mechanisms.panel.angle) - wallPanelAngle) - Math.PI / 2) < .00001);
+  await act('rail', 0, 'shuttle');
   await act('tower', 1, 'roofWheel');
   await checkSeam('exitSeam', false);
   await setView(1);

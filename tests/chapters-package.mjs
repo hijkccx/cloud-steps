@@ -58,6 +58,7 @@ try{
  await page.locator('#overview-button').click();await settle();await page.mouse.move(3,3);await page.screenshot({path:'qa/cloudflare-chapters-preview.png',fullPage:true});
  await page.locator('#chapter-menu-button').click();await page.locator('[data-chapter-link="3"]').click();await page.waitForURL('**/third.html');await ready();
  check('独立包真实导航到第三关WebGL',await page.title()==='云阶 · 倒悬星庭'&&await page.evaluate(()=>window.cloudSteps.chapter===3&&window.cloudSteps.renderInfo.webgl));
+ check('独立包第三关含星轨滑舱和中站短桥',await page.evaluate(()=>window.cloudSteps.snapshot().rail===0&&window.cloudSteps.snapshot().clutch===0&&document.querySelector('#rail-status')?.textContent==='西站'&&document.querySelector('#clutch-status')?.textContent==='已收回'));
  await page.locator('#start-button').click();await settle();
  await page.locator('[data-kind="tower"]').click();await page.locator('[data-mechanism="tower"][data-value="1"]').click();await settle();
  await page.locator('#mechanism-close').click();

@@ -11,6 +11,8 @@ const colors = {
   panel: 0xc3a7d5,
   mechanism: 0xcbb7e2,
   glow: 0xffd998,
+  shuttle: 0xa6bfd7,
+  activeStation: 0xffd493,
 };
 const width = DECK_PROFILE.width;
 const edgeKey = (a, b) => [a, b].sort().join('|');
@@ -260,6 +262,76 @@ export function buildStar(kit) {
     cabins[id] = { rotor, deckGroup, deck, pivot, baseFoot, design };
   }
 
+  const shuttleDesign = STAR.shuttle;
+  const shuttleGroup = new THREE.Group();
+  shuttleGroup.name = 'star-rail-shuttle';
+  const shuttleUp = upAt('shuttle');
+  orient(shuttleGroup, vectors.z, shuttleUp);
+  root.add(shuttleGroup);
+  const shuttleDeck = slab(
+    'star-rail-shuttle', shuttleDesign.length, shuttleDesign.width, shuttleGroup, colors.shuttle, true,
+  );
+  roundSymbol(shuttleGroup, new THREE.Vector3(), vectors.y, vectors.x, colors.brass, .24);
+  for (const x of [-1.15, 1.15]) {
+    box(.045, .004, .61, x, .002, 0, colors.stone, shuttleGroup);
+  }
+
+  // The running rails sit behind the underside deck, leaving clear headroom.
+  // Compact runner blocks move with the deck under both rails.
+  for (const railOffset of [-.82, .82]) {
+    const z = shuttleDesign.z + railOffset;
+    const y = shuttleDesign.y + DECK_PROFILE.total + .09;
+    const x0 = shuttleDesign.x - .58;
+    const x1 = shuttleDesign.x + 2 * shuttleDesign.spacing + .58;
+    beam(new THREE.Vector3(x0, y, z), new THREE.Vector3(x1, y, z), .066, colors.brass, 'star-rail');
+    for (const x of [x0, x1]) {
+      box(.15, .15, .15, x, y, z, colors.frames, root);
+    }
+    box(.16, .095, shuttleDesign.width * .68, railOffset, -DECK_PROFILE.total - .037, 0, colors.stone, shuttleGroup);
+  }
+
+  const stationLamps = [];
+  const stationOn = material(colors.activeStation, { emissive: 0xffb56a, emissiveIntensity: .75 });
+  const stationOff = material(0x706c98);
+  shuttleDesign.docks.forEach((dock, index) => {
+    const end = position(dock);
+    const direction = end.z > shuttleDesign.z ? 1 : -1;
+    for (let notch = 0; notch <= index; notch++) {
+      const x = end.x + (notch - index / 2) * .16;
+      box(.054, .007, .13, x, end.y - .003, end.z + direction * .13, colors.brass, root);
+    }
+    const lamp = mesh(new THREE.OctahedronGeometry(.105, 0), stationOff, root);
+    lamp.name = 'star-station-lamp-' + (index + 1);
+    lamp.position.set(end.x + .59, end.y + .022, end.z + direction * .13);
+    lamp.castShadow = false;
+    stationLamps.push(lamp);
+  });
+
+  const middleDock = position(STAR.clutchLink.a);
+  const middleBank = position(STAR.clutchLink.b);
+  const curb = middleDock.clone().lerp(middleBank, .20 / middleDock.distanceTo(middleBank));
+  strip(middleDock, curb, shuttleUp, 'middle-station-landing', { color: colors.roof });
+  const clutchBridge = strip(middleBank, curb, shuttleUp, 'middle-station-bridge', {
+    color: colors.shuttle, moving: true,
+  });
+  const clutchAnchor = middleBank.clone();
+  const clutchDirection = curb.clone().sub(middleBank).normalize();
+  // Run the visual linkage outside the carriage envelope, behind the deck.
+  const selector = position('clutchWheel');
+  const shaftY = shuttleDesign.y + DECK_PROFILE.total + .22;
+  const outsideX = selector.x + .61;
+  const shaftEndZ = middleBank.z + .34;
+  const shaft = beam(
+    new THREE.Vector3(outsideX, shaftY, selector.z),
+    new THREE.Vector3(outsideX, shaftY, shaftEndZ),
+    .042, colors.brass, 'middle-station-linkage',
+  );
+  const drive = beam(
+    new THREE.Vector3(outsideX, shaftY, shaftEndZ),
+    new THREE.Vector3(middleBank.x, shaftY, shaftEndZ),
+    .042, colors.brass, 'middle-station-drive',
+  );
+
   const panelDesign = STAR.panel;
   const panelPivot = vector(panelDesign.hinge ?? panelDesign.pivot);
   const panelRotor = new THREE.Group();
@@ -317,6 +389,7 @@ export function buildStar(kit) {
 
   for (const id of STAR.controlNodes?.tower ?? []) lever(id, 'tower');
   for (const id of STAR.controlNodes?.panel ?? []) lever(id, 'panel');
+  for (const id of STAR.controlNodes?.clutch ?? []) lever(id, 'clutch');
   for (const id of STAR.controlNodes?.view ?? []) {
     const adjacent = fixedAdjacency.get(id)?.[0];
     if (!adjacent) continue;
@@ -431,6 +504,8 @@ export function buildStar(kit) {
 
   let latestState = {};
   let latestMotion = null;
+  let railStop = 0;
+  let clutchExtension = 0;
 
   function value(state, motion, key) {
     const start = Number(state[key] ?? 0);
@@ -445,6 +520,16 @@ export function buildStar(kit) {
     for (const [id, item] of Object.entries(cabins)) {
       item.rotor.rotation.z = -value(state, motion, id) * Math.PI / 2;
     }
+    railStop = value(state, motion, 'rail');
+    shuttleGroup.position.copy(position('shuttle', { ...state, rail: railStop }));
+    stationLamps.forEach((lamp, index) => {
+      lamp.material = Math.abs(railStop - index) < .001 ? stationOn : stationOff;
+    });
+
+    clutchExtension = .18 + .82 * value(state, motion, 'clutch');
+    clutchBridge.group.scale.x = clutchExtension;
+    clutchBridge.group.position.copy(clutchAnchor).addScaledVector(clutchDirection, clutchBridge.length * clutchExtension / 2);
+    shaft.material = drive.material = clutchExtension > .99 ? stationOn : material(colors.brass);
 
     const panelAngle = value(state, motion, 'panel') * Math.PI / 2;
     panelRotor.rotation.z = -Math.PI / 2 - panelAngle;
@@ -507,6 +592,17 @@ export function buildStar(kit) {
         deckMatrix: item.deck.skin.matrixWorld.toArray(),
       }])),
       panel: { angle: panelRotor.rotation.z, deckMatrix: panelDeck.skin.matrixWorld.toArray() },
+      shuttle: {
+        rail: railStop,
+        position: shuttleGroup.localToWorld(localSurface.clone()),
+        up: vectors.y.clone().transformDirection(shuttleGroup.matrixWorld),
+        deckMatrix: shuttleDeck.skin.matrixWorld.toArray(),
+      },
+      clutchLink: {
+        extension: clutchExtension,
+        open: latestMotion?.kind !== 'clutch' && clutchExtension > .999,
+        deckMatrix: clutchBridge.deck.skin.matrixWorld.toArray(),
+      },
       links: Object.fromEntries([...links].map(([id, item]) => [id, {
         extension: item.extension,
         open: !latestMotion && item.extension > .999,
@@ -521,6 +617,8 @@ export function buildStar(kit) {
     value: {
       root, walkable, fixed, moving, paths, seamCaps, cabins, links,
       panel: { rotor: panelRotor, deck: panelDeck, local: panelLocal },
+      shuttle: { group: shuttleGroup, deck: shuttleDeck },
+      clutchBridge,
       ornaments,
     },
     enumerable: false,

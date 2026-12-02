@@ -9,8 +9,8 @@ const samePoint = (actual, expected) => {
   for (const key of ['x', 'y', 'z']) assert.ok(Math.abs(actual[key] - expected[key]) < 1e-10);
 };
 
-const keyFor = ({ position, tower, cabLow, cabHigh, panel, view }) =>
-  [position, tower, cabLow, cabHigh, panel, view].join('|');
+const keyFor = ({ position, tower, cabLow, cabHigh, rail, clutch, panel, view }) =>
+  [position, tower, cabLow, cabHigh, rail, clutch, panel, view].join('|');
 const initial = () => {
   const game = new StarState();
   game.start();
@@ -102,6 +102,59 @@ test('one physical board alternates between the compulsory wall route and final 
   assert.equal(STAR.controlNodes.panel.includes('panelRoofOut'), false);
 });
 
+test('roof shuttle stops at one dock at a time and only its passenger can send it to the next station', () => {
+  const { docks, x, y, z, spacing, length } = STAR.shuttle;
+  for (const [rail, dock] of docks.entries()) {
+    const stop = nodePosition('shuttle', { rail });
+    const edgeZ = stop.z + (rail === 1 ? -1 : 1) * length / 2;
+    samePoint(stop, { x: x + rail * spacing, y, z });
+    samePoint(nodePosition(dock), { ...stop, z: edgeZ });
+    assert.equal(nodeFace('shuttle', { rail }), 'roof');
+    samePoint(nodeUp('shuttle', { rail }), nodeUp(dock));
+    for (const other of docks) assert.equal(connected('shuttle', other, { rail }), other === dock);
+  }
+
+  const game = initial();
+  assert.deepEqual(controlCandidates('rail', game), ['shuttle']);
+  assert.deepEqual(controlCandidates('clutch', game), ['clutchWheel']);
+  assert.equal(game.beginAction('rail', 1), false);
+  assert.equal(game.beginAction('clutch', 1), false);
+  Object.assign(game, { position: 'shuttle' });
+  assert.equal(game.beginAction('rail', 2), false);
+  assert.equal(game.beginAction('rail', 1), true);
+  assert.equal(game.planMove('foldDock'), null);
+  const half = animationPose(game.snapshot(), { kind: 'rail', to: 1, progress: .5 });
+  samePoint(nodePosition('shuttle', half), { x: x + spacing / 2, y, z });
+  assert.equal(game.finishAction(), true);
+  assert.equal(game.position, 'shuttle');
+  assert.equal(game.snapshot().rail, 1);
+  assert.equal(game.undo(), true);
+  assert.equal(game.snapshot().rail, 0);
+});
+
+test('the east lever opens and closes the physical route from the middle berth', () => {
+  const game = initial();
+  Object.assign(game, { position: 'shuttle', rail: 1 });
+  assert.equal(game.planMove('foldWheel'), null);
+  assert.deepEqual(walk(game, 'foldDock'), ['shuttle', 'foldDock']);
+  assert.equal(game.beginAction('clutch', 1), false);
+  walk(game, 'shuttle');
+  operate(game, 'rail', 2);
+  walk(game, 'clutchWheel');
+  operate(game, 'clutch', 1);
+  const { a, b } = STAR.clutchLink;
+  assert.equal(connected(a, b, game), true);
+  operate(game, 'clutch', 0);
+  assert.equal(connected(a, b, game), false);
+  assert.equal(game.undo(), true);
+  assert.equal(game.snapshot().clutch, 1);
+  walk(game, 'shuttle');
+  operate(game, 'rail', 1);
+  assert.deepEqual(walk(game, 'foldWheel'), ['shuttle', 'foldDock', 'foldBank', 'foldWheel']);
+  assert.equal(game.reset().clutch, 0);
+  assert.equal(game.snapshot().rail, 0);
+});
+
 test('complete solution changes surface twice and repurposes the wall to reach the actual exit', () => {
   const game = initial();
   walk(game, 'floorWheel'); operate(game, 'tower', 1);
@@ -112,8 +165,15 @@ test('complete solution changes surface twice and repurposes the wall to reach t
   walk(game, 'roofWheel');
   assert.equal(game.planMove('foldWheel'), null);
   operate(game, 'view', 2);
-  assert.ok(walk(game, 'foldWheel').includes('roofMirrorNear'));
+  assert.ok(walk(game, 'shuttle').includes('roofMirrorNear'));
+  operate(game, 'rail', 1);
+  assert.equal(game.planMove('foldWheel'), null);
+  operate(game, 'rail', 2);
+  walk(game, 'clutchWheel'); operate(game, 'clutch', 1);
+  walk(game, 'shuttle'); operate(game, 'rail', 1);
+  walk(game, 'foldWheel');
   operate(game, 'panel', 1);
+  walk(game, 'shuttle'); operate(game, 'rail', 0);
   walk(game, 'roofWheel'); operate(game, 'tower', 1);
   assert.equal(game.planMove('goal'), null);
   operate(game, 'view', 1);
@@ -122,14 +182,14 @@ test('complete solution changes surface twice and repurposes the wall to reach t
   assert.equal(game.position, STAR.goal);
   assert.equal(game.snapshot().face, 'roof');
   assert.equal(game.won, true);
-  assert.equal(game.actions, 8);
+  assert.equal(game.actions, 13);
   assert.equal(game.viewsChanged, 2);
   assert.equal(game.undo(), true);
   assert.equal(game.position, 'roofWheel');
   assert.equal(game.won, false);
 });
 
-test('every reachable stable state can still win without restarting and requires both cabinets and both seams', () => {
+test('every reachable stable state can still win without restarting and the puzzle requires 13 actions', () => {
   const start = initial().snapshot();
   const all = new Map([[keyFor(start), start]]);
   const outgoing = new Map();
@@ -145,6 +205,7 @@ test('every reachable stable state can still win without restarting and requires
       assert.equal(current.tower, 1);
       assert.equal(current.panel, 1);
       assert.equal(current.view, 1);
+      assert.equal(current.rail, 0);
       continue;
     }
     const states = [];
@@ -193,6 +254,6 @@ test('every reachable stable state can still win without restarting and requires
     }
   }
   const minimum = Math.min(...terminal.map(key => actionCost.get(key)));
-  assert.equal(minimum, 8);
+  assert.equal(minimum, 13);
   console.log('Star audit: ' + all.size + ' reachable stable states; no deadlocks; ' + minimum + ' required mechanism actions.');
 });

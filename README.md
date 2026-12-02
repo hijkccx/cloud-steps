@@ -40,11 +40,13 @@ A、B 两座潮台由配重链连接：低潮 A 在下层、B 在上层；平潮
 
 地面、墙面和顶面各有一个转塔手轮，三面廊板会随着同一个转塔档位改变。竖起的星纹廊板可以贴墙登高。到另一侧的翻板台后，可把这块板翻成水平的倒悬桥。顶面两组同纹接口需要从各自的观察方向对齐。
 
+倒悬星轨的滑舱可载人在西站、中站和东站之间移动，每次只能走相邻一站。中站短桥受东站拨杆控制，连接翻面廊板的手轮。可以从滑舱返回之前的站点并撤销误操作。
+
 ## 开发与部署
 
 本地运行 `node server.mjs`，打开 <http://127.0.0.1:4173/>，然后使用关卡菜单。也可直接打开 `/second.html` 或 `/third.html`。
 
-Cloudflare 部署包为 `云阶-三关完整版-Cloudflare-Pages.zip`，根目录包含 index.html、second.html 和 third.html，并附中文部署说明及 Three.js MIT 许可证。可用 Pages 的 Direct Upload 上传。
+Cloudflare 部署包为 `云阶-三关进阶版-Cloudflare-Pages.zip`，根目录包含 index.html、second.html 和 third.html，并附中文部署说明及 Three.js MIT 许可证。可用 Pages 的 Direct Upload 上传。
 
 主要源码：
 

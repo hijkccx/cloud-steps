@@ -1,5 +1,10 @@
 const place = (x, y, z, face, kind = 'path') => Object.freeze({ x, y, z, face, kind });
 const point = (x, y, z) => Object.freeze({ x, y, z });
+const shuttle = Object.freeze({
+  x: 4.85, y: 4.75, z: -.45, spacing: 1.55, length: 2.8, width: .92,
+  docks: Object.freeze(['railEntry', 'foldDock', 'clutchDock']),
+});
+const clutchLink = Object.freeze({ id: 'clutchLink', a: 'foldDock', b: 'foldBank', face: 'roof' });
 
 const nodes = Object.freeze({
   start: place(5.2, 0, -3, 'floor', 'start'),
@@ -25,7 +30,13 @@ const nodes = Object.freeze({
   roofMirrorBank: place(3.6, 6, 1.6, 'roof'),
   roofMirrorNear: place(3.6, 6, .8, 'roof', 'port'),
   roofMirrorFar: place(4.85, 4.75, 2.05, 'roof', 'port'),
-  foldWheel: place(4.85, 4.75, .4, 'roof', 'fold'),
+  railEntry: place(4.85, 4.75, .95, 'roof', 'dock'),
+  shuttle: place(shuttle.x, shuttle.y, shuttle.z, 'roof', 'rail'),
+  foldDock: place(6.4, 4.75, -1.85, 'roof', 'dock'),
+  foldBank: place(6.4, 4.75, -2.65, 'roof'),
+  foldWheel: place(6.4, 4.75, -3.5, 'roof', 'fold'),
+  clutchDock: place(7.95, 4.75, .95, 'roof', 'dock'),
+  clutchWheel: place(7.95, 4.75, 2.55, 'roof', 'clutch'),
   roofFinalTurn: place(2.4, 6, 0, 'roof'),
   roofFinalBank: place(.65, 6, 0, 'roof'),
   panelRoofIn: place(0, 6, 0, 'roof', 'panel'),
@@ -42,7 +53,8 @@ const fixedEdges = freezeEdges([
   ['lowWallDock', 'wallRise'], ['wallRise', 'wallInEdge'],
   ['wallOutEdge', 'wallWheel'], ['wallWheel', 'wallLock'], ['wallStep', 'highWallDock'],
   ['highRoofDock', 'roofWheel'], ['roofWheel', 'roofMirrorTurn'], ['roofMirrorBank', 'roofMirrorNear'],
-  ['roofMirrorFar', 'foldWheel'], ['roofWheel', 'roofFinalTurn'],
+  ['roofMirrorFar', 'railEntry'], ['foldBank', 'foldWheel'], ['clutchDock', 'clutchWheel'],
+  ['roofWheel', 'roofFinalTurn'],
   ['panelRoofOut', 'finishNear'], ['finishNear', 'exitNear'], ['exitFar', 'goal'],
 ]);
 
@@ -69,7 +81,7 @@ const views = Object.freeze([
   { id: 2, label: '仰视', axis: point(1, -1, 1) },
 ].map(Object.freeze));
 const illusions = Object.freeze([
-  { id: 'roofSeam', a: 'roofMirrorNear', b: 'roofMirrorFar', aBank: 'roofMirrorBank', bBank: 'foldWheel', view: 2, direction: point(0, 0, -1), label: '双纹星缝' },
+  { id: 'roofSeam', a: 'roofMirrorNear', b: 'roofMirrorFar', aBank: 'roofMirrorBank', bBank: 'railEntry', view: 2, direction: point(0, 0, -1), label: '双纹星缝' },
   { id: 'exitSeam', a: 'exitNear', b: 'exitFar', aBank: 'finishNear', bBank: 'goal', view: 1, direction: point(-1, 0, 0), label: '三纹归门' },
 ].map(Object.freeze));
 
@@ -77,6 +89,8 @@ const controlNodes = Object.freeze({
   tower: Object.freeze(['floorWheel', 'wallWheel', 'roofWheel']),
   cabLow: Object.freeze(['cabLow']),
   cabHigh: Object.freeze(['cabHigh']),
+  rail: Object.freeze(['shuttle']),
+  clutch: Object.freeze(['clutchWheel']),
   panel: Object.freeze(['foldWheel']),
   view: Object.freeze(['start', 'floorWheel', 'lowFloorDock', 'lowWallDock', 'wallWheel', 'highWallDock', 'cabHigh', 'highRoofDock', 'roofWheel', 'foldWheel', 'finishNear']),
 });
@@ -95,6 +109,15 @@ const actions = Object.freeze({
   ]),
   cabHigh: describe('墙顶转角舱', '◕', '走上舱内平台再转动。从墙面转到天花板后，可以选用仰视观察脚下道路。', [
     [0, '朝向侧墙', '转回墙面'], [1, '朝向天花板', '转到可倒悬行走的顶面'],
+  ]),
+  rail: describe('星轨滑舱', '⇆', '站在滑舱上换站，每次只能到相邻一站。停稳后，从对应的站台下去。', [
+    [0, '西站', '通向双纹星缝'],
+    [1, '中站', '短桥接通后可前往翻板台'],
+    [2, '东站', '通向中站拨杆'],
+  ]),
+  clutch: describe('中站拨杆', '⌁', '东站的拨杆控制中站短桥的伸缩。接桥后可从中站步行前往翻板台。', [
+    [0, '收回中站短桥', '断开滑舱和翻板台之间的路'],
+    [1, '接上中站短桥', '从中站接通翻板台'],
   ]),
   panel: describe('翻面廊板', '◧', '在固定的翻板台操作同一块廊板。立起时可以贴墙登高，翻平时可以倒悬过桥。', [
     [0, '立回墙面', '恢复墙面登高走道'], [1, '翻成顶桥', '打开通向三纹归门的顶面步道'],
@@ -117,27 +140,38 @@ export const STAR = Object.freeze({
     ...Object.entries(cabins).flatMap(([id, cab]) => cab.docks.map(dock => [id, dock])),
     ...panelEdges.flat().map(edge => [...edge]),
     ...illusions.map(({ a, b }) => [a, b]),
+    ...shuttle.docks.map(dock => ['shuttle', dock]),
+    [clutchLink.a, clutchLink.b],
   ]),
   towerLinks,
   cabins,
+  shuttle,
+  clutchLink,
   panel,
   panelEdges,
   illusions,
   views,
   controlNodes,
   actions,
-  camera: Object.freeze({ target: point(-.5, 3, .3), height: 13.6, overviewHeight: 17 }),
+  camera: Object.freeze({ target: point(-.5, 3, .3), height: 13.6, minWidth: 17.25, overviewHeight: 17 }),
 });
 
-const defaults = Object.freeze({ tower: 0, cabLow: 0, cabHigh: 0, panel: 0, view: 0 });
+const defaults = Object.freeze({ tower: 0, cabLow: 0, cabHigh: 0, rail: 0, clutch: 0, panel: 0, view: 0 });
 const faceNormals = Object.freeze({ floor: point(0, 1, 0), wall: point(1, 0, 0), roof: point(0, -1, 0) });
 const hasNode = id => Object.hasOwn(nodes, id);
 const option = (value, count) => Number.isInteger(value) && value >= 0 && value < count;
 const values = snapshot => ({ ...defaults, ...snapshot });
-const valid = state => option(state.tower, 3) && option(state.cabLow, 2) && option(state.cabHigh, 2) && option(state.panel, 2) && option(state.view, 3);
+const valid = state =>
+  option(state.tower, 3) && option(state.cabLow, 2) && option(state.cabHigh, 2)
+  && option(state.rail, shuttle.docks.length) && option(state.clutch, 2)
+  && option(state.panel, 2) && option(state.view, 3);
 
 export function nodePosition(id, snapshot = defaults) {
   if (!hasNode(id)) return null;
+  if (id === 'shuttle') {
+    const { x, y, z, spacing } = shuttle;
+    return { x: x + spacing * (snapshot.rail ?? 0), y, z };
+  }
   const cab = cabins[id];
   if (!cab) {
     const { x, y, z } = nodes[id];
@@ -166,7 +200,7 @@ export function nodeFace(id, snapshot = defaults) {
 }
 
 export function animationPose(snapshot, motion) {
-  if (!motion || !Object.hasOwn(cabins, motion.kind)) return snapshot;
+  if (!motion || (motion.kind !== 'rail' && !Object.hasOwn(cabins, motion.kind))) return snapshot;
   const from = motion.from ?? snapshot;
   const position = from[motion.kind] + (motion.to - from[motion.kind]) * motion.progress;
   return { ...snapshot, [motion.kind]: position };
@@ -180,6 +214,8 @@ export function activeEdges(snapshot = defaults) {
   for (const [id, cabin] of Object.entries(cabins)) edges.push([id, cabin.docks[state[id]]]);
   for (const edge of panelEdges[state.panel]) edges.push([...edge]);
   for (const seam of illusions) if (state.view === seam.view) edges.push([seam.a, seam.b]);
+  edges.push(['shuttle', shuttle.docks[state.rail]]);
+  if (state.clutch === 1) edges.push([clutchLink.a, clutchLink.b]);
   return edges;
 }
 
@@ -259,11 +295,13 @@ export class StarState {
     if (!Object.hasOwn(actions, kind)) return '没有这个机关。';
     if (!controlNodes[kind].includes(this.position)) {
       if (Object.hasOwn(cabins, kind)) return '请先站到转角舱内再转动。';
+      if (kind === 'rail') return '请先走上滑舱，再选择停靠站。';
       if (kind === 'view') return '请先走到观景台或固定手轮旁。';
       return '请先走到对应的手轮旁。';
     }
     if (!actions[kind].options.some(item => item.value === value)) return '请选择有效的停靠位置。';
     if (this[kind] === value) return '已经停在这个位置。';
+    if (kind === 'rail' && Math.abs(this.rail - value) > 1) return '滑舱每次只到相邻一站。';
     return '';
   }
 
@@ -275,6 +313,7 @@ export class StarState {
     return {
       started: this.started, position: this.position, tower: this.tower,
       cabLow: this.cabLow, cabHigh: this.cabHigh, panel: this.panel, view: this.view,
+      rail: this.rail, clutch: this.clutch,
       won: this.won, steps: this.steps, actions: this.actions,
       rotations: this.rotations, viewsChanged: this.viewsChanged,
     };
@@ -339,7 +378,7 @@ export class StarState {
     const { kind, value } = this.mechanism;
     this[kind] = value;
     if (kind === 'view') this.viewsChanged++;
-    else this.rotations++;
+    else if (kind !== 'rail') this.rotations++;
     this.actions++;
     this.mechanism = null;
     this.lastError = '';

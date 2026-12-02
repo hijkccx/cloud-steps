@@ -417,6 +417,8 @@ function advanceWalk() {
 
 const faceLabels = { floor: '地面', wall: '侧墙', roof: '天花板', ceiling: '天花板' };
 const viewLabels = ['斜上', '西侧', '仰视'];
+const stationLabels = ['西站', '中站', '东站'];
+const railArea = new Set(['roofMirrorFar', 'railEntry', 'shuttle', 'foldDock', 'foldBank', 'foldWheel', 'clutchDock', 'clutchWheel']);
 const stages = {
   entry: {
     objective: '找到通往侧墙的路',
@@ -429,14 +431,24 @@ const stages = {
     hints: ['沿墙面向上，寻找另一只转塔手轮。','熟悉竖板的位置，再找通往顶面的舱。','沿竖板到侧墙手轮，把转塔拨到Ⅲ档，再乘上转角舱转到天花板。'],
   },
   roof: {
-    objective: '从天花板绕到翻面手轮',
-    detail: '相同的接缝纹样会在正确的观察方向接上。',
-    hints: ['在天花板的观景台观察带双纹的桥头。','换到Ⅲ·仰视，让前后两段星廊在画面里相接。','保持转塔Ⅲ档，经双纹接口走到翻面手轮，将竖板翻成桥。'],
+    objective: '找到星轨的入口',
+    detail: '远处的滑舱挂在另一段星廊上。',
+    hints: ['站到天花板的观景台，留意带双纹的桥头。','换到Ⅲ「仰视」，观察两段星廊是否接上。','保持转塔Ⅲ档，选择Ⅲ「仰视」，再走过双纹接口进入西站。'],
+  },
+  rail: {
+    objective: '找出中站缺了一段路的原因',
+    detail: '滑舱能到中站，翻板手轮却在缺口的另一边。',
+    hints: ['看看中站缺口旁的铜线通向哪里。','滑舱的三个停靠位通往不同平台。最远的站台旁也有一个机关。','乘滑舱经过中站到东站，在东站平台操作「中站拨杆」，接上短桥。'],
+  },
+  fold: {
+    objective: '抵达翻面手轮',
+    detail: '中站短桥伸出后，试着从滑舱接上那一侧的星廊。',
+    hints: ['从东站沿原路登回滑舱。','中站与短桥在同一条线上。','乘滑舱回中站，过短桥抵达「翻面廊板」手轮，再选「翻成顶桥」。'],
   },
   exit: {
     objective: '用翻过来的廊板接到星门',
     detail: '刚走过的侧墙，如今可以成为天花板的一段路。',
-    hints: ['保持仰视，沿双纹接口回到顶面的转塔手轮。','回到Ⅱ档后，找带三道星纹的接口，再换观察方向。','在顶面手轮选择「环廊」，再选择Ⅱ·西侧，沿翻平的廊板走进星门。'],
+    hints: ['想想哪一站连着来时的双纹接口。','坐滑舱回西站。保持仰视，沿双纹接口回到顶面的转塔手轮。','在顶面手轮选择「环廊」，再选择Ⅱ「西侧」，沿翻平的廊板走进星门。'],
   },
   won: {
     objective: '倒悬星庭已完成',
@@ -448,6 +460,7 @@ const stages = {
 function stageId() {
   if (state.won) return 'won';
   if (state.panel === 1) return 'exit';
+  if (railArea.has(state.position)) return state.clutch ? 'fold' : 'rail';
   if (state.cabHigh === 1) return 'roof';
   if (state.cabLow === 1) return 'wall';
   return 'entry';
@@ -475,6 +488,8 @@ function refresh() {
   byId('face-status').textContent = faceLabels[face];
   byId('tower-status').textContent = ['Ⅰ档', 'Ⅱ档', 'Ⅲ档'][state.tower];
   byId('panel-status').textContent = state.panel ? '已翻平 · 倒悬桥' : '竖立 · 墙面道路';
+  byId('rail-status').textContent = stationLabels[state.rail];
+  byId('clutch-status').textContent = state.clutch ? '已接上' : '已收回';
   byId('undo-button').disabled = !snapshot.canUndo;
   for (const button of viewButtons) {
     const view = Number(button.dataset.view);
@@ -489,6 +504,7 @@ function refresh() {
   byId('connection-text').textContent = seams.length ? '星纹接口已对齐' : '观察同纹路段的接缝';
   byId('instruction').textContent = state.won ? '第三关完成' :
     motion?.kind.startsWith('cab') ? '旅人正在随转角舱换面' :
+    motion?.kind === 'rail' ? '旅人随星轨滑舱移向相邻站点' :
     motion ? '机关正在移动，请稍等' :
     state.moving ? '旅人正在沿接通的道路前行' :
     face === 'roof' && state.view === 0 ? '已到天花板 · 试试Ⅲ「仰视」观察脚下的路' :

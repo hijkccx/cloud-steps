@@ -3,8 +3,8 @@ import { resolve, relative, dirname, sep } from 'node:path';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 
-const project=process.cwd(),dist=resolve(project,'dist'),stage=resolve(project,'outputs/cloudflare-chapters-v5');
-const archive=resolve(project,'云阶-三关完整版-Cloudflare-Pages.zip');
+const project=process.cwd(),dist=resolve(project,'dist'),stage=resolve(project,'outputs/cloudflare-chapters-v5.1');
+const archive=resolve(project,'云阶-三关进阶版-Cloudflare-Pages.zip');
 if(existsSync(stage)||existsSync(archive))throw new Error('本次导出目录或压缩包已存在，请换一个输出位置以保留已有文件。');
 const files=new Set(),queue=['index.html','second.html','third.html','vendor/THREE-LICENSE.txt'];
 while(queue.length){
@@ -31,8 +31,8 @@ for(const name of [...files].sort()){
 }
 const commit=execFileSync('git',['rev-parse','HEAD'],{cwd:project,encoding:'utf8',windowsHide:true}).trim();
 const instructions=[
-'云阶三关完整版 / Cloudflare Pages 部署包',
-'版本 5.0.0（2026-12-02）',
+'云阶三关进阶版 / Cloudflare Pages 部署包',
+'版本 5.1.0（2026-12-02）',
 '包含折影之塔、潮汐回廊与倒悬星庭。',
 '',
 '上传：Cloudflare 控制台 → Workers & Pages → Pages → 直接上传 / Drag and drop。',
@@ -53,7 +53,7 @@ const instructions=[
 ''
 ].join('\r\n');
 writeFileSync(resolve(stage,'DEPLOY.txt'),instructions,'utf8');
-writeFileSync(resolve(project,'outputs/Cloudflare-Pages-三关上传说明.txt'),instructions,'utf8');
+writeFileSync(resolve(project,'outputs/Cloudflare-Pages-三关进阶版上传说明.txt'),instructions,'utf8');
 const psQuote=text=>"'"+text.replaceAll("'","''")+"'";
 const command="Add-Type -AssemblyName System.IO.Compression.FileSystem; [System.IO.Compression.ZipFile]::CreateFromDirectory("+psQuote(stage)+", "+psQuote(archive)+", [System.IO.Compression.CompressionLevel]::Optimal, $false)";
 execFileSync('powershell.exe',['-NoProfile','-NonInteractive','-Command',command],{cwd:project,windowsHide:true,stdio:'pipe'});

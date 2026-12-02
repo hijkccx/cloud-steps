@@ -6,7 +6,7 @@ import { STAR, activeEdges, animationPose, nodePosition, nodeUp } from '../dist/
 
 const scene = new THREE.Scene();
 const courtyard = buildStar(createSceneKit(THREE, scene));
-const { walkable, fixed, cabins, panel, seamCaps, links } = courtyard.geometry;
+const { walkable, fixed, cabins, panel, seamCaps, links, shuttle, clutchBridge } = courtyard.geometry;
 const solids = [];
 courtyard.geometry.root.traverse(object => {
   if (object.isMesh && !object.userData.nonSolid) solids.push(object);
@@ -19,7 +19,7 @@ const edgeKey = (a, b) => [a, b].sort().join('|');
 const optical = new Set(STAR.illusions.map(({ a, b }) => edgeKey(a, b)));
 const worldZ = new THREE.Vector3(0, 0, 1);
 const ray = new THREE.Raycaster();
-const defaults = { tower: 0, cabLow: 0, cabHigh: 0, panel: 0, view: 0 };
+const defaults = { tower: 0, cabLow: 0, cabHigh: 0, panel: 0, view: 0, rail: 0, clutch: 0 };
 const shown = object => {
   for (let current = object; current; current = current.parent) if (!current.visible) return false;
   return true;
@@ -150,6 +150,59 @@ for (const initialPanel of [0, 1]) {
     courtyard.update(state, { kind: 'panel', from: state, to: 1 - initialPanel, progress: frame / 60 });
     for (const slab of [panel.deck.skin, panel.deck.body]) for (const bank of fixed) {
       check(!overlaps(slab, bank), 'panel swing intersects ' + bank.name + ' at frame ' + frame);
+    }
+    casingFrames++;
+  }
+}
+
+const railDocks = STAR.shuttle.docks;
+const clutchEdge = edgeKey(STAR.clutchLink.a, STAR.clutchLink.b);
+for (let rail = 0; rail < railDocks.length; rail++) for (const clutch of [0, 1]) {
+  const state = { ...defaults, rail, clutch };
+  courtyard.update(state);
+  const active = activeEdges(state);
+  const geometry = courtyard.inspect();
+  check(geometry.clutchLink.open === Boolean(clutch), 'the clutch opens and closes the middle bridge');
+  check(geometry.shuttle.rail === rail, 'the stopped shuttle matches its selected rail stop');
+  for (const edge of active) {
+    const [a, b] = edge;
+    if (!edge.includes('shuttle') && edgeKey(a, b) !== clutchEdge) continue;
+    const from = position(a, state);
+    const to = position(b, state);
+    const up = normal(a, state);
+    for (let sample = 0; sample <= 16; sample++) {
+      const foot = from.clone().lerp(to, sample / 16);
+      const label = a + ' → ' + b + ', rail ' + rail + ', clutch ' + clutch + ', point ' + sample;
+      support(foot, up, label);
+      bodyClear(foot, up, label);
+      samples++;
+    }
+  }
+  const gap = position(STAR.clutchLink.a, state).lerp(position(STAR.clutchLink.b, state), .52);
+  const up = normal(STAR.clutchLink.a, state);
+  ray.set(gap.clone().addScaledVector(up, .028), up.clone().negate());
+  ray.far = .07;
+  const middle = ray.intersectObjects(walkable.filter(shown), false)[0];
+  check(clutch ? middle?.object === clutchBridge.deck.skin : !middle, 'the real middle berth leaves a gap until engaged');
+}
+
+for (const [from, to] of [[0, 1], [1, 0], [1, 2], [2, 1]]) for (const clutch of [0, 1]) {
+  const state = { ...defaults, rail: from, clutch };
+  for (let frame = 0; frame <= 30; frame++) {
+    const motion = { kind: 'rail', from: state, to, progress: frame / 30 };
+    courtyard.update(state, motion);
+    const animated = animationPose(state, motion);
+    const p = position('shuttle', animated);
+    const up = normal('shuttle', animated);
+    const actual = courtyard.inspect().shuttle;
+    const label = 'shuttle ' + from + ' → ' + to + ', frame ' + frame + ', clutch ' + clutch;
+    check(p.distanceTo(actual.position) < 1e-8 && up.distanceTo(actual.up) < 1e-8, label + ' actor and deck stay aligned');
+    support(p, up, label, [shuttle.deck.skin]);
+    bodyClear(p, up, label);
+    for (const slab of [shuttle.deck.skin, shuttle.deck.body]) {
+      for (const bank of [...fixed, clutchBridge.deck.skin, clutchBridge.deck.body]) {
+        check(!overlaps(slab, bank), label + ' intersects ' + bank.name);
+      }
     }
     casingFrames++;
   }
