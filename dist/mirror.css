@@ -1,0 +1,106 @@
+.chapter-mirror {
+  --ink: #f1f9f3;
+  --muted: #aac7c2;
+  --line: #a2c4ba38;
+  --mirror-accent: #f5c78d;
+  --mirror-text: #ebf7f2;
+  --mirror-panel: #193638f5;
+  background: radial-gradient(ellipse at 67% 39%, #355950 0%, #254744 38%, #152f34 75%, #12272f 100%);
+  color: var(--mirror-text);
+  color-scheme: dark;
+}
+.chapter-mirror :is(button, a, input, #scene):focus-visible { outline-color: var(--mirror-accent); }
+.chapter-mirror .topbar { background: #142b31e6; border-bottom-color: var(--line); }
+.chapter-mirror .brand > svg, .chapter-mirror .chapter-current { color: var(--mirror-accent); }
+.chapter-mirror .brand small { color: var(--muted); }
+.chapter-mirror :is(.icon-button, .chapter-toggle, .view-nav) {
+  background: #224045;
+  border-color: var(--line);
+  color: var(--mirror-text);
+}
+.chapter-mirror :is(.icon-button, .chapter-toggle):is(:hover, .active, [aria-expanded=true]) { background: #375d5c; }
+.chapter-mirror :is(.view-label, .view-nav button) { color: var(--muted); }
+.chapter-mirror .view-nav button[aria-pressed=true],
+.chapter-mirror .view-nav button:not(:disabled):hover { background: #aed1c3; color: #163638; }
+.chapter-mirror .view-nav button:disabled { opacity: .55; }
+.chapter-mirror .view-nav button[aria-pressed=true]:disabled { opacity: 1; }
+.chapter-mirror :is(.chapter-menu, .mechanism-panel, .audio-panel, .modal) {
+  color: var(--mirror-text);
+  background: var(--mirror-panel);
+  border-color: var(--line);
+  box-shadow: 0 14px 42px #04181980;
+}
+.chapter-mirror .chapter-link { color: var(--mirror-text); }
+.chapter-mirror .chapter-link:is(.is-current, :hover) { background: #2a4d4e; border-color: #8ec0b66b; }
+.chapter-mirror :is(.chapter-link [data-chapter-status], .chapter-link > small, .chapter-menu-foot) { color: var(--muted); }
+.chapter-mirror .chapter-link.is-complete [data-chapter-status] { color: var(--mirror-accent); }
+.chapter-mirror .intro h1 {
+  color: #f4f5e3;
+  font-size: clamp(3.4rem, 6vw, 5.4rem);
+  letter-spacing: .075em;
+  line-height: 1.05;
+}
+.chapter-mirror .intro h1 span { color: #acd0c1; }
+.chapter-mirror .intro-copy { color: var(--muted); font: .95rem/1.7 system-ui, sans-serif; }
+.chapter-mirror .primary-button,
+.chapter-mirror .win-buttons.has-next #replay-button { background: var(--mirror-accent); border-color: var(--mirror-accent); color: #29362f; font-size: .875rem; }
+.chapter-mirror .primary-button:hover,
+.chapter-mirror .win-buttons.has-next #replay-button:hover { background: #ffe1b2; }
+.chapter-mirror .chapter-panel { top: 121px; }
+.chapter-mirror :is(.chapter-panel h2, .mechanism-panel h2, .modal h2) { color: #edf7ee; }
+.chapter-mirror .chapter-panel h2 { margin-top: 0; }
+.chapter-mirror .objective h3 { color: #ffd8a6; font-size: 1rem; }
+.chapter-mirror :is(.objective p, .section-label, .status-name, .mechanism-panel > p, .modal li > span, .modal-note, .panel-heading) {
+  color: var(--muted);
+  font-size: .875rem;
+  line-height: 1.65;
+  letter-spacing: 0;
+}
+.chapter-mirror .status-value { color: var(--mirror-text); font-size: .875rem; }
+.chapter-mirror .status-icon,
+.chapter-mirror .hint-button { color: var(--mirror-accent); }
+.chapter-mirror .hint-button { font-size: .875rem; letter-spacing: 0; }
+.chapter-mirror .hint-button:hover { background: #b6ddd21c; color: #ffe6bd; }
+.chapter-mirror .hint-text { background: #2b504d; border-color: var(--mirror-accent); color: #e5f2e8; font-size: .875rem; line-height: 1.7; }
+.chapter-mirror .mechanism-markers button {
+  min-height: 36px;
+  background: #173538f2;
+  border-color: #efc699a0;
+  color: #ffe2b9;
+  box-shadow: 0 2px 10px #0a231e6e;
+}
+.chapter-mirror .mechanism-markers button:is(:hover, .active) { background: #efca9d; border-color: #efca9d; color: #233e33; }
+.chapter-mirror .marker-label { font-size: .78rem; letter-spacing: 0; max-width: 86px; opacity: 1; }
+.mirror-marker-leader {
+  position: absolute;
+  height: 0;
+  border-top: 1px dashed #ffdba482;
+  transform-origin: left center;
+  pointer-events: none;
+}
+.chapter-mirror .mechanism-options button { background: #275150; border-color: #8db5a65c; color: #edf7ee; letter-spacing: 0; }
+.chapter-mirror .mechanism-options button:not(:disabled):hover { background: #35625a; border-color: #afd0b4; }
+.chapter-mirror .mechanism-options button[aria-pressed=true] { background: #adcfb6; color: #1b3834; }
+.chapter-mirror .mechanism-options button strong { font-size: .9rem; }
+.chapter-mirror .mechanism-options button small { font-size: .8rem; opacity: .82; }
+.chapter-mirror :is(.instruction, .control-hint, .connection-status, .loading, .text-button) { color: var(--muted); }
+.chapter-mirror .instruction { font-size: .9rem; letter-spacing: 0; }
+.chapter-mirror :is(.control-hint, .connection-status) { font-size: .8rem; letter-spacing: 0; }
+.chapter-mirror .control-hint:last-child { display: flex; }
+.chapter-mirror .connection-status.connected { color: #ffe2ad; }
+.chapter-mirror .connection-status.connected > span:first-child { background: var(--mirror-accent); }
+.chapter-mirror .toast { background: #173a39; border-color: var(--line); color: #fff0d3; font-size: .875rem; }
+.chapter-mirror .modal::backdrop { background: #081a21a6; }
+.chapter-mirror .win-stats :is(strong, span) { color: #c3e0cc; }
+.chapter-mirror .win-buttons.has-next #return-third-link { background: transparent; border-color: #a3c3b080; color: var(--mirror-text); }
+.chapter-mirror .win-buttons.has-next #return-third-link:hover { background: #305352; }
+.chapter-mirror .webgl-error { background: #25423e; border-color: var(--line); color: #fff0d3; }
+
+@media (max-height: 670px) {
+  .chapter-mirror .chapter-panel { top: 103px; }
+  .chapter-mirror .journal-status { margin-top: 13px; }
+  .chapter-mirror .instruction { font-size: .85rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .chapter-mirror :is(.intro, .toast, .mechanism-markers button) { transition-duration: 0s; }
+}

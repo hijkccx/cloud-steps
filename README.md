@@ -1,6 +1,6 @@
 # 云阶
 
-电脑浏览器中的原创 3D 空间解谜游戏。第一关「折影之塔」有双层反向旋桥和石像供能。第二关「潮汐回廊」需要操作对重潮台，带着同一枚棱镜往返两道闸门。第三关「倒悬星庭」可以在地面、侧墙和天花板上行走，并把走过的墙板翻成通往星门的桥。
+电脑浏览器中的原创 3D 空间解谜游戏。第一关「折影之塔」有双层反向旋桥和石像供能。第二关「潮汐回廊」需要操作对重潮台，带着同一枚棱镜往返两道闸门。第三关「倒悬星庭」可以在地面、侧墙和天花板上行走，并把走过的墙板翻成通往星门的桥。第四关「留影镜庭」只有一道影子，玩家要交接日月踏板，再利用同一座镜桥为自己接出新的路线。
 
 公开试玩 <https://cloud-steps-garden.chenchuanxin2024.chatgpt.site/>
 
@@ -8,7 +8,9 @@
 
 第三关 <https://cloud-steps-garden.chenchuanxin2024.chatgpt.site/third>
 
-顶部的“关卡”菜单可直接选择任意一关。前两关通关后可前往下一关。完成标记保存在当前浏览器，浏览器拒绝存储时仍可正常进入和游玩。
+第四关 <https://cloud-steps-garden.chenchuanxin2024.chatgpt.site/fourth>
+
+顶部的“关卡”菜单可直接选择任意一关。前三关通关后可前往下一关。完成标记保存在当前浏览器，浏览器拒绝存储时仍可正常进入和游玩。
 
 ## 操作
 
@@ -42,17 +44,22 @@ A、B 两座潮台由配重链连接：低潮 A 在下层、B 在上层；平潮
 
 倒悬星轨的滑舱可载人在西站、中站和东站之间移动，每次只能走相邻一站。中站短桥受东站拨杆控制，连接翻面廊板的手轮。可以从滑舱返回之前的站点并撤销误操作。
 
+## 第四关机关
+
+旅人在日纹或月纹踏板上可以留下影子。新踏板接手时，原来的踏板同时失去供能。旅人留在固定平台上，旧桥收回，新的路可通过相应角度接通。中央平台和高台的手轮控制同一座镜桥，两次转动改变它接向哪一侧。日纹供能、镜桥与桥口对齐后，走进光门完成关卡。
+
 ## 开发与部署
 
-本地运行 `node server.mjs`，打开 <http://127.0.0.1:4173/>，然后使用关卡菜单。也可直接打开 `/second.html` 或 `/third.html`。
+本地运行 `node server.mjs`，打开 <http://127.0.0.1:4173/>，然后使用关卡菜单。也可直接打开 `/second.html`、`/third.html` 或 `/fourth.html`。
 
-Cloudflare 部署包为 `云阶-三关进阶版-Cloudflare-Pages.zip`，根目录包含 index.html、second.html 和 third.html，并附中文部署说明及 Three.js MIT 许可证。可用 Pages 的 Direct Upload 上传。
+上次导出的 Cloudflare 部署包为 `云阶-三关进阶版-Cloudflare-Pages.zip`，包含前三关、中文部署说明及 Three.js MIT 许可证。第四关可以通过公开网页进入。
 
 主要源码：
 
 - `dist/main.js`、`tower-layout.js`、`tower-state.js`、`tower-scene.js`：第一关。
 - `dist/second-main.js`、`tide-layout.js`、`tide-state.js`、`tide-scene.js`：第二关。
 - `dist/third-main.js`、`star-state.js`、`star-scene.js`：第三关。
+- `dist/fourth-main.js`、`mirror-state.js`、`mirror-scene.js`：第四关。
 - `dist/scene-kit.js`：第二关生产场景与几何验证共用的构建器及旅人模型。
 - `dist/chapters.js`、`chapters.css`：关卡导航、完成标记和第二关界面配色。
 - `scripts/export-cloudflare.mjs`：递归收集三页依赖并导出部署包。
@@ -63,9 +70,5 @@ Cloudflare 部署包为 `云阶-三关进阶版-Cloudflare-Pages.zip`，根目�
     npm run test:geometry
     npm run test:browser
     npm run test:desktop
-
-导出部署包（Windows，输出位置需尚未存在以保留已有文件）：
-
-    npm run package:cloudflare
 
 浏览器检查需要先启动本地服务器，并具备电脑 Chrome 和开发依赖。验证只通过实际鼠标、键盘操作；诊断接口只读，不提供跳关或状态改写。验证结果见 VALIDATION.md。

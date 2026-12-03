@@ -1,15 +1,15 @@
 {
   "name": "cloud-steps",
-  "version": "5.1.0",
+  "version": "6.0.0",
   "private": true,
   "type": "module",
-  "description": "云阶：折影之塔、潮汐回廊与倒悬星庭，电脑网页空间解谜游戏",
+  "description": "云阶：折影之塔、潮汐回廊、倒悬星庭与留影镜庭，电脑网页空间解谜游戏",
   "scripts": {
     "start": "node server.mjs",
-    "test": "node --test tests/level.test.mjs tests/seam.test.mjs tests/tower.test.mjs tests/tide.test.mjs tests/star.test.mjs",
+    "test": "node --test tests/level.test.mjs tests/seam.test.mjs tests/tower.test.mjs tests/tide.test.mjs tests/star.test.mjs tests/mirror.test.mjs",
     "vendor": "node scripts/vendor.mjs",
-    "test:geometry": "node tests/tower-geometry.mjs && node tests/tide-geometry.mjs && node tests/star-geometry.mjs",
-    "test:browser": "node tests/tower-browser.mjs && node tests/tide-browser.mjs && node tests/star-browser.mjs",
+    "test:geometry": "node tests/tower-geometry.mjs && node tests/tide-geometry.mjs && node tests/star-geometry.mjs && node tests/mirror-geometry.mjs",
+    "test:browser": "node tests/tower-browser.mjs && node tests/tide-browser.mjs && node tests/star-browser.mjs && node tests/mirror-browser.mjs",
     "test:desktop": "node tests/chapters-browser.mjs",
     "package:cloudflare": "node scripts/export-cloudflare.mjs"
   },

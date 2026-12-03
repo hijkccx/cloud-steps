@@ -180,7 +180,7 @@ async function checkDesktop(width, height) {
         bounds.right <= innerWidth + .1 && bounds.bottom <= innerHeight + .1;
     }) && document.documentElement.scrollWidth === innerWidth && document.documentElement.scrollHeight === innerHeight
   ));
-  check(width + ' 关卡菜单显示三关', await page.locator('[data-chapter-link]').count() === 3);
+  check(width + ' 关卡菜单显示四关', await page.locator('[data-chapter-link]').count() === 4);
   await context.close();
 }
 
@@ -263,6 +263,7 @@ try {
   await clickRoad('goal');
   await page.locator('#win-dialog').waitFor({ state: 'visible', timeout: 10000 });
   check('旅人实际走入倒挂光门才通过第三关', (await snapshot()).won && (await snapshot()).position === 'goal');
+  check('第三关通关后可直接前往第四关', await page.locator('#next-level-link').isVisible() && await page.locator('#next-level-link').getAttribute('href') === './fourth.html');
   check('只保存已完成的第三关', await page.evaluate(() => JSON.parse(localStorage.getItem('cloudsteps-progress-v1')).completed.join(',') === '3'));
   await capture('win');
   await page.locator('#return-second-link').click();

@@ -164,16 +164,17 @@
 .chapter-star .modal::backdrop { background: #191327a6; }
 .chapter-star .win-stats :is(strong, span) { color: #ead0ed; }
 .chapter-star .text-button { color: var(--star-muted); }
-.chapter-star .win-buttons.has-next #replay-button {
+.chapter-star .win-buttons.has-next #next-level-link {
   background: var(--star-accent);
   border-color: var(--star-accent);
   color: #2a2137;
 }
-.chapter-star .win-buttons.has-next #return-second-link {
+.chapter-star .win-buttons.has-next #replay-button {
   background: transparent;
   border-color: #cdb0e088;
   color: var(--star-text);
 }
+.chapter-star .win-buttons.has-next #replay-button:hover { background: #352b46; }
 .chapter-star .webgl-error {
   background: #382840;
   border-color: var(--line);
