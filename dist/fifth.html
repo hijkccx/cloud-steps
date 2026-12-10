@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#332646">
-  <meta name="description" content="云阶第五关「鸣石峡谷」。顺着石路拜访峡谷里的怪物，用钟声联络伙伴，接出通往光门的桥。">
+  <meta name="description" content="云阶第五关「鸣石峡谷」。用钟声和伙伴接通回声塔，在改变来路前想好怎么回来。">
   <title>云阶 · 鸣石峡谷</title>
   <link rel="icon" type="image/svg+xml" href="./icon.svg">
   <link rel="stylesheet" href="./style.css">
@@ -25,6 +25,7 @@
     <symbol id="i-moss" viewBox="0 0 24 24"><path d="M12 17c-4.4 0-7-3.1-7-8 4.5 0 7 .9 7 5.1C12 8.5 14.5 6 19 5c0 6-2 10-7 12Zm0 0v3"/></symbol>
     <symbol id="i-horn" viewBox="0 0 24 24"><path d="M6.5 10.5 4 4l6 4m7.5 2.5L20 4l-6 4M5 14c0-3.4 2.6-6 7-6s7 2.6 7 6v4l-3 2H8l-3-2zM9 14v1m6-1v1"/></symbol>
     <symbol id="i-bell" viewBox="0 0 24 24"><path d="M10 5a2 2 0 1 1 4 0m4 10H6l1.5-2V10a4.5 4.5 0 0 1 9 0v3zM10.2 18a2 2 0 0 0 3.6 0"/></symbol>
+    <symbol id="i-weight" viewBox="0 0 24 24"><path d="M12 3v6m-5 0h10l3 10H4zM9 14h6"/></symbol>
     <symbol id="i-gate" viewBox="0 0 24 24"><path d="M5 21V10a7 7 0 0 1 14 0v11M8 21V10a4 4 0 0 1 8 0v11M3 21h18"/></symbol>
   </defs></svg>
   <header class="topbar">
@@ -62,7 +63,7 @@
     <div id="mechanism-markers" class="mechanism-markers" aria-label="峡谷里的居民与机关"></div>
     <section id="intro" class="intro" aria-labelledby="game-title">
       <h1 id="game-title">鸣石<span>峡谷</span></h1>
-      <p class="intro-copy">桥断在两边。<br>这里的居民知道怎样接上。</p>
+      <p class="intro-copy">钟声会改变脚下的路。<br>去回声塔之前，先想想怎么回来。</p>
       <button id="start-button" class="primary-button" disabled>进入峡谷</button>
     </section>
     <aside id="chapter-panel" class="chapter-panel" aria-label="峡谷日志">
@@ -75,6 +76,7 @@
       <div class="journal-status" aria-label="伙伴和机关状态">
         <div class="journal-row"><span class="status-icon"><svg><use href="#i-moss"/></svg></span><span class="status-name">苔团</span><span id="moss-status" class="status-value">在入口</span></div>
         <div class="journal-row"><span class="status-icon"><svg><use href="#i-horn"/></svg></span><span class="status-name">岩角</span><span id="horn-status" class="status-value">在石台旁</span></div>
+        <div class="journal-row"><span class="status-icon"><svg><use href="#i-weight"/></svg></span><span class="status-name">回程桥</span><span id="return-status" class="status-value">配重未就位</span></div>
         <div class="journal-row"><span class="status-icon"><svg><use href="#i-gate"/></svg></span><span class="status-name">上层桥</span><span id="gate-status" class="status-value">尚未接通</span></div>
       </div>
       <div class="hint-area">
@@ -115,7 +117,8 @@
     <ol>
       <li><b>走近峡谷居民</b><span>点击名字走到对话位置。可以问起峡谷的路，也可以请居民帮你压住踏板。</span></li>
       <li><b>同纹桥口对齐后通行</b><span>在固定观景台改变观察方向。带同样铜纹的桥头须完整接合，才能跨过接缝。</span></li>
-      <li><b>用钟盘传递信号</b><span>高低两种钟声对应不同踏板。听见铃声后，苔团会沿自己的小路走到对应位置。沿接通的桥走进光门。</span></li>
+      <li><b>用两座钟调度伙伴</b><span>谷钟和塔钟能发出不同信号。听见钟声后，苔团会沿自己的小路换到对应踏板。伙伴离开踏板时，原来撑住的桥也会收起。</span></li>
+      <li><b>留意回程配重</b><span>回声塔的配重控制另一条返回主台的路。出发前先看看哪些桥头能接上。</span></li>
     </ol>
     <p class="modal-note"><kbd>Q</kbd><kbd>E</kbd> 在观景台换向　<kbd>Z</kbd> 撤销<br><kbd>0</kbd> 全景　<kbd>F</kbd> 跟随旅人　滚轮缩放</p>
     <button class="primary-button" type="button" data-close="help-dialog">继续探索</button>

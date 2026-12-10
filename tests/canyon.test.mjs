@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
-  CANYON, CanyonState, activeEdges, creaturePose, findPath, nodePosition, seamIsOpen, slabExtension,
+  CANYON, CanyonState, actionField, activeEdges, creaturePose, findPath, nodePosition, seamIsOpen, slabExtension,
 } from '../dist/canyon-state.js';
 
-const initial = { moss: 0, horn: 0, view: 0 };
-const fins = { moss: 2, horn: 1, view: 2 };
-const [entry, horn, moss] = CANYON.slabs;
+const initial = { moss: 0, horn: 0, view: 0, counterweight: 0 };
+const finished = { moss: 2, horn: 2, view: 2, counterweight: 1 };
+const [entry, horn, moss, echo, returnSpan] = CANYON.slabs;
 const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
 
 function walk(game, id) {
@@ -36,6 +36,14 @@ function reachBell() {
   walk(game, 'hornTalk');
   act(game, 'horn', 1);
   walk(game, 'bellWheel');
+  return game;
+}
+
+function reachEcho() {
+  const game = reachBell();
+  act(game, 'bell', 3);
+  act(game, 'view', 0);
+  walk(game, 'echoCounter');
   return game;
 }
 
@@ -71,7 +79,7 @@ test('every seam joins complete road edges in exactly its own view', () => {
   }
 });
 
-test('companions and the double bell require their local conversation or control', () => {
+test('companions, bells and the counterweight each require their own local controls', () => {
   const game = new CanyonState();
   assert.equal(game.planMove('mossTalk'), null);
   assert.equal(game.beginAction('moss', 1), false);
@@ -79,7 +87,7 @@ test('companions and the double bell require their local conversation or control
   assert.equal(game.beginAction('moss', 1), false);
   assert.equal(game.planMove('hornTalk'), null);
   walk(game, 'mossTalk');
-  assert.equal(game.beginAction('bell', 2), false);
+  assert.equal(game.beginAction('bell', 3), false);
   assert.equal(game.beginAction('horn', 1), false);
   act(game, 'moss', 1);
   assert.equal(game.beginAction('moss', 1), false);
@@ -88,12 +96,15 @@ test('companions and the double bell require their local conversation or control
   walk(game, 'rampFoot');
   assert.equal(game.canAction('view', 2), false);
   walk(game, 'hornTalk');
-  assert.equal(game.canAction('bell', 2), false);
+  assert.equal(game.canAction('bell', 3), false);
   assert.equal(game.canAction('moss', 1), false);
   act(game, 'horn', 1);
   walk(game, 'bellWheel');
-  act(game, 'bell', 2);
-  assert.equal(game.moss, 2);
+  assert.equal(game.canAction('bell', 2), false);
+  assert.equal(game.canAction('echoBell', 2), false);
+  assert.equal(game.canAction('counterweight', 1), false);
+  act(game, 'bell', 3);
+  assert.equal(game.moss, 3);
   assert.equal(game.bell, undefined);
   assert.equal(findPath(game.position, 'mossTalk', game), null);
   act(game, 'bell', 1);
@@ -102,11 +113,18 @@ test('companions and the double bell require their local conversation or control
 
 test('both monsters remain on their walking paths and activate their own slabs on arrival', () => {
   const transitions = [
-    ['moss', 0, 1, 'moss', entry], ['moss', 1, 2, 'bell', moss],
-    ['moss', 2, 1, 'bell', entry], ['horn', 0, 1, 'horn', horn], ['horn', 1, 0, 'horn', null],
+    { id: 'moss', from: 0, to: 1, kind: 'moss', extends: [entry] },
+    { id: 'moss', from: 1, to: 3, kind: 'bell', extra: { horn: 1 }, retracts: [entry], extends: [echo] },
+    { id: 'moss', from: 3, to: 1, kind: 'bell', extra: { horn: 1 }, retracts: [echo], extends: [entry] },
+    { id: 'moss', from: 3, to: 2, kind: 'echoBell', extra: { horn: 1, counterweight: 1 }, retracts: [echo], extends: [moss, returnSpan] },
+    { id: 'moss', from: 2, to: 3, kind: 'echoBell', extra: { horn: 1, counterweight: 1 }, retracts: [moss, returnSpan], extends: [echo] },
+    { id: 'horn', from: 0, to: 1, kind: 'horn', extra: { moss: 3 }, extends: [echo] },
+    { id: 'horn', from: 1, to: 2, kind: 'horn', extra: { moss: 2, counterweight: 1 }, extends: [horn] },
+    { id: 'horn', from: 2, to: 0, kind: 'horn', extra: { counterweight: 1 }, retracts: [horn] },
   ];
-  for (const [id, from, to, kind, extending] of transitions) {
-    const state = { ...initial, [id]: from };
+  for (const transition of transitions) {
+    const { id, from, to, kind, extra, retracts = [], extends: extending = [] } = transition;
+    const state = { ...initial, ...extra, [id]: from };
     const { path, stops } = CANYON.creatures[id];
     for (let frame = 0; frame <= 100; frame++) {
       const progress = frame / 100;
@@ -119,30 +137,67 @@ test('both monsters remain on their walking paths and activate their own slabs o
       assert.ok(Math.abs(Math.hypot(pose.direction.x, pose.direction.z) - 1) < 1e-8);
       if (pose.walking) {
         assert.equal(pose.stop, null);
-        if (extending) assert.equal(slabExtension(extending, state, motion), 0);
+        for (const slab of extending) assert.equal(slabExtension(slab, state, motion), 0);
       }
       if (progress >= .76) {
         assert.equal(pose.stop, to);
         assert.deepEqual(pose.position, stops[to]);
       }
-      if (kind === 'bell' && progress >= .24) {
-        assert.equal(slabExtension(to === 2 ? entry : moss, state, motion), 0);
-        assert.equal(slabExtension(horn, { ...state, horn: 1 }, { ...motion, from: { ...state, horn: 1 } }), 1);
-      }
+      if (progress >= .24) for (const slab of retracts) assert.equal(slabExtension(slab, state, motion), 0);
+      if (progress === 1) for (const slab of extending) assert.equal(slabExtension(slab, state, motion), 1);
     }
   }
 });
 
-test('both upper slabs and final alignment are required, and only arriving through the gate wins', () => {
+test('reaching the echo tower requires both companions and alignment', () => {
   const game = reachBell();
-  assert.equal(game.planMove('goal'), null);
+  assert.equal(game.planMove('echoCounter'), null);
+  act(game, 'bell', 3);
+  assert.equal(game.planMove('echoCounter'), null);
+  walk(game, 'hornTalk');
+  act(game, 'horn', 2);
+  act(game, 'view', 0);
+  assert.equal(game.planMove('echoCounter'), null);
+  act(game, 'horn', 1);
+  assert.ok(walk(game, 'echoCounter').includes('echoNear'));
+});
+
+test('a switched-off outbound bridge requires restoring it or preparing the alternate return', () => {
+  const game = reachEcho();
+  walk(game, 'echoBellWheel');
+  act(game, 'echoBell', 2);
+  assert.equal(game.planMove('hornTalk'), null);
+  act(game, 'view', 1);
+  assert.equal(game.planMove('hornTalk'), null);
+  walk(game, 'echoCounter');
+  assert.equal(game.canAction('counterweight', 1), false);
+  assert.match(game.actionError('counterweight', 1), /拉索已经绷紧/);
+  walk(game, 'echoBellWheel');
+  act(game, 'echoBell', 3);
+  act(game, 'view', 0);
+  assert.ok(findPath(game.position, 'hornTalk', game)?.includes('echoNear'));
+  walk(game, 'echoCounter');
+  act(game, 'counterweight', 1);
+  assert.equal(slabExtension(returnSpan, game.snapshot()), 0);
+  walk(game, 'echoBellWheel');
+  act(game, 'echoBell', 2);
+  assert.equal(game.planMove('hornTalk'), null);
+  act(game, 'view', 1);
+  const home = walk(game, 'hornTalk');
+  assert.ok(home.includes('returnNear') && home.includes('returnFar'));
+  assert.ok(!home.includes('echoNear'));
+});
+
+test('the whole route requires preparing the return, reassigning rock support, and walking through the gate', () => {
+  const game = reachEcho();
+  act(game, 'counterweight', 1);
+  walk(game, 'echoBellWheel');
+  act(game, 'echoBell', 2);
+  act(game, 'view', 1);
+  walk(game, 'hornTalk');
   act(game, 'view', 2);
   assert.equal(game.planMove('goal'), null);
-  act(game, 'bell', 2);
-  walk(game, 'hornTalk');
-  act(game, 'horn', 0);
-  assert.equal(game.planMove('goal'), null);
-  act(game, 'horn', 1);
+  act(game, 'horn', 2);
   act(game, 'view', 0);
   assert.equal(game.planMove('goal'), null);
   act(game, 'view', 2);
@@ -153,55 +208,60 @@ test('both upper slabs and final alignment are required, and only arriving throu
 
 test('walk, mechanism, bell rollback and replay remain transactional', () => {
   const game = reachBell();
-  assert.ok(game.beginAction('bell', 2));
+  assert.ok(game.beginAction('bell', 3));
   assert.equal(game.moss, 1);
   assert.equal(game.planMove('hornTalk'), null);
   assert.equal(game.undo(), false);
   game.cancelMove();
   assert.ok(game.finishAction());
-  assert.equal(game.moss, 2);
+  assert.equal(game.moss, 3);
   assert.ok(game.undo());
   assert.equal(game.moss, 1);
   assert.equal(game.position, 'bellWheel');
   assert.equal(game.finishAction(), false);
-  act(game, 'bell', 2);
-  act(game, 'view', 2);
-  walk(game, 'goal');
+  act(game, 'bell', 3);
+  act(game, 'view', 0);
+  walk(game, 'echoCounter');
+  act(game, 'counterweight', 1);
   assert.ok(game.undo());
-  assert.equal(game.position, 'bellWheel');
+  assert.equal(game.counterweight, 0);
+  assert.equal(game.position, 'echoCounter');
   assert.equal(game.won, false);
   game.reset();
   assert.equal(game.started, true);
   assert.equal(game.position, CANYON.start);
   assert.equal(game.moss, 0);
   assert.equal(game.horn, 0);
+  assert.equal(game.counterweight, 0);
   assert.equal(game.snapshot().canUndo, false);
 });
 
-test('every reachable puzzle state preserves a way to win without undo or restart', () => {
-  const key = state => [state.position, state.view, state.moss, state.horn].join('.');
+test('every reachable puzzle state preserves a win and the shortest route uses ten actions', () => {
+  const key = state => [state.position, state.view, state.moss, state.horn, state.counterweight].join('.');
   const start = { position: CANYON.start, ...initial };
   const seen = new Map([[key(start), start]]);
   const queue = [start];
   const incoming = new Map();
+  const outgoing = new Map();
   const wins = new Set();
   for (let cursor = 0; cursor < queue.length; cursor++) {
     const state = queue[cursor], from = key(state);
     if (state.position === CANYON.goal) {
       wins.add(from);
-      assert.deepEqual({ moss: state.moss, horn: state.horn, view: state.view }, fins);
+      for (const [field, value] of Object.entries(finished)) assert.equal(state[field], value);
       continue;
     }
     const game = Object.assign(enter(), state);
     const next = activeEdges(game).filter(edge => edge.includes(state.position)).map(edge => ({
-      ...state, position: edge[edge[0] === state.position ? 1 : 0],
+      cost: 0, state: { ...state, position: edge[edge[0] === state.position ? 1 : 0] },
     }));
     for (const [kind, spec] of Object.entries(CANYON.actions)) {
       for (const { value } of spec.options) {
-        if (game.canAction(kind, value)) next.push({ ...state, [kind === 'bell' ? 'moss' : kind]: value });
+        if (game.canAction(kind, value)) next.push({ cost: 1, state: { ...state, [actionField(kind)]: value } });
       }
     }
-    for (const successor of next) {
+    outgoing.set(from, next.map(edge => ({ cost: edge.cost, to: key(edge.state) })));
+    for (const { state: successor } of next) {
       const to = key(successor);
       if (!seen.has(to)) {
         seen.set(to, successor);
@@ -215,5 +275,25 @@ test('every reachable puzzle state preserves a way to win without undo or restar
   const canWin = new Set(wins);
   for (const current of canWin) for (const from of incoming.get(current) ?? []) canWin.add(from);
   assert.equal(canWin.size, seen.size);
-  console.log(`Canyon audit: ${seen.size} reachable stable states; every state can win.`);
+
+  const layers = [new Set([key(start)])];
+  const actionCounts = new Map([[key(start), 0]]);
+  let minimum;
+  for (let cost = 0; cost < layers.length && minimum === undefined; cost++) {
+    for (const from of layers[cost]) {
+      if (actionCounts.get(from) !== cost) continue;
+      if (wins.has(from)) {
+        minimum = cost;
+        break;
+      }
+      for (const edge of outgoing.get(from)) {
+        const nextCost = cost + edge.cost;
+        if ((actionCounts.get(edge.to) ?? Infinity) <= nextCost) continue;
+        actionCounts.set(edge.to, nextCost);
+        (layers[nextCost] ??= new Set()).add(edge.to);
+      }
+    }
+  }
+  assert.equal(minimum, 10);
+  console.log(`Canyon audit: ${seen.size} reachable stable states, every state can win, shortest route ${minimum} mechanism actions.`);
 });

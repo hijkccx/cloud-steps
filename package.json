@@ -1,6 +1,6 @@
 {
   "name": "cloud-steps",
-  "version": "7.0.0",
+  "version": "7.1.0",
   "private": true,
   "type": "module",
   "description": "云阶：含第五关鸣石峡谷的电脑网页空间解谜游戏",

@@ -84,13 +84,12 @@ async function ask(question) {
 async function choose(kind, value, field = kind) {
   const choice = page.locator(`[data-mechanism="${kind}"][data-value="${value}"]`);
   check(`${kind} 的选项 ${value} 可实际操作`, await choice.isEnabled());
+  const position = (await snapshot()).position;
   await choice.click();
-  if (kind === 'bell' && size === '1440x900') {
+  if ((kind === 'bell' || kind === 'echoBell') && size === '1440x900') {
     await wait(() => window.cloudSteps.mechanisms.creatures.moss.moving);
-    check('钟响后场景里的苔团实际沿石径移动', await page.evaluate(() => {
-      const { creatures, slabs } = window.cloudSteps.mechanisms;
-      return creatures.moss.pad === null && !slabs.mossSpan.open && window.cloudSteps.snapshot().position === 'bellWheel';
-    }));
+    check('钟响后场景里的苔团实际沿石径移动', await page.evaluate(position =>
+      window.cloudSteps.mechanisms.creatures.moss.pad === null && window.cloudSteps.snapshot().position === position, position));
   }
   await wait(({ field, value }) => window.cloudSteps.snapshot()[field] === value, { field, value });
   await settle();
@@ -106,6 +105,8 @@ async function changeView(value, key) {
   await settle();
   check(`真实相机已切到方向 ${value}`, await page.evaluate(value => window.cloudSteps.cameraInfo.view === value, value));
 }
+
+const seamOpen = id => page.evaluate(id => window.cloudSteps.renderInfo.seams.find(seam => seam.id === id)?.active, id);
 
 try {
   for (size of sizes) {
@@ -141,27 +142,62 @@ try {
     await openControl('horn', 'hornTalk');
     await ask('horn-bells');
     await choose('horn', 1);
-    check('岩角站上重踏板只伸出近侧终桥', (await snapshot()).moss === 1 && !(await snapshot()).won && await page.evaluate(() => {
+    check('岩角站上回声支点，等待苔团到另一块踏板', (await snapshot()).moss === 1 && await page.evaluate(() => {
       const { creatures, slabs } = window.cloudSteps.mechanisms;
-      return creatures.horn.pad === 1 && slabs.hornSpan.open && !slabs.mossSpan.open;
+      return creatures.horn.pad === 1 && !slabs.echoSpan.open && !slabs.hornSpan.open;
     }));
 
     await walk('bellWheel');
     await openControl('bell', 'bellWheel');
-    await choose('bell', 2, 'moss');
-    check('钟盘改变苔团站位并保留岩角站位', (await snapshot()).position === 'bellWheel' && (await snapshot()).horn === 1);
-    check('苔团到高踏板后实物入口桥收回、终桥另一端伸出', await page.evaluate(() => {
+    check('前钟只能调度苔团到下踏板或回声踏板', await page.locator('[data-mechanism="bell"][data-value="2"]').count() === 0);
+    await choose('bell', 3, 'moss');
+    check('两位怪物到位后实际伸出回声塔去路', await page.evaluate(() => {
       const { creatures, slabs } = window.cloudSteps.mechanisms;
-      return creatures.moss.pad === 2 && !slabs.entrySpan.open && slabs.hornSpan.open && slabs.mossSpan.open;
+      return creatures.moss.pad === 3 && !slabs.entrySpan.open && slabs.echoSpan.open && !slabs.hornSpan.open;
     }));
-    await closePanel();
+    check('回声塔去路仍需要正确的观察角度', !(await seamOpen('echoSeam')));
+    await changeView(0);
+    check('实际回声塔桥口已对齐', await seamOpen('echoSeam'));
+    await screenshot('echo-outbound');
+
+    if (size === '1440x900') {
+      await openControl('echoBell', 'echoBellWheel');
+      await choose('echoBell', 2, 'moss');
+      check('提前调度后塔上仍能操作，去路收回时回程还未打开', await page.evaluate(() => {
+        const { slabs } = window.cloudSteps.mechanisms;
+        return !slabs.echoSpan.open && !slabs.counterweightSpan.open && window.cloudSteps.snapshot().position === 'echoBellWheel';
+      }));
+      await openControl('counterweight', 'echoCounter');
+      check('拉索受力时配重扣无法插入，玩家看到恢复线索', await page.getByRole('button', { name: /扣住配重.*拉索已经绷紧/ }).isDisabled());
+      await openControl('echoBell', 'echoBellWheel');
+      await choose('echoBell', 3, 'moss');
+      check('塔上还可以召回苔团，重新接出原路', await seamOpen('echoSeam'));
+    }
+
+    await openControl('counterweight', 'echoCounter');
+    await choose('counterweight', 1);
+    await openControl('echoBell', 'echoBellWheel');
+    await choose('echoBell', 2, 'moss');
+    check('调度到高踏板后撤掉去路，启用独立回程桥', await page.evaluate(() => {
+      const { creatures, slabs } = window.cloudSteps.mechanisms;
+      return creatures.moss.pad === 2 && !slabs.echoSpan.open && slabs.counterweightSpan.open && slabs.mossSpan.open && !slabs.hornSpan.open;
+    }));
     await page.keyboard.press('z');
-    await wait(() => window.cloudSteps.snapshot().moss === 1);
+    await wait(() => window.cloudSteps.snapshot().moss === 3);
     await settle();
-    check('撤销钟盘后苔团返回下踏板，旅人留在钟盘', (await snapshot()).position === 'bellWheel' &&
-      await page.evaluate(() => window.cloudSteps.mechanisms.slabs.entrySpan.open));
-    await openControl('bell', 'bellWheel');
-    await choose('bell', 2, 'moss');
+    check('撤销塔钟恢复去路与苔团站位，旅人仍在塔上', (await snapshot()).position === 'echoBellWheel' && await seamOpen('echoSeam'));
+    await openControl('echoBell', 'echoBellWheel');
+    await choose('echoBell', 2, 'moss');
+    await changeView(1);
+    check('回程桥需要另一个观察角度', await seamOpen('returnSeam'));
+    await screenshot('echo-return');
+
+    await openControl('horn', 'hornTalk');
+    await choose('horn', 2);
+    check('从回声塔回来后岩角换到终桥支点，两段桥才同时伸出', await page.evaluate(() => {
+      const { creatures, slabs } = window.cloudSteps.mechanisms;
+      return creatures.horn.pad === 2 && slabs.hornSpan.open && slabs.mossSpan.open;
+    }));
     await changeView(2);
     check('两位怪物到位后仍需要旅人走到终点', !(await snapshot()).won && await page.locator('#win-dialog').isHidden());
     await screenshot('joined-bridge');

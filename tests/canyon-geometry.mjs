@@ -94,9 +94,12 @@ function sweepClear(label) {
   }
 }
 
-for (const moss of [0, 1, 2]) for (const horn of [0, 1]) for (const view of CANYON.views.map(item => item.id)) {
-  const state = { moss, horn, view };
-  const label = `moss ${moss} / horn ${horn} / view ${view}`;
+const mossModes = CANYON.creatures.moss.stops.map((_, index) => index);
+const hornModes = CANYON.creatures.horn.stops.map((_, index) => index);
+const views = CANYON.views.map(item => item.id);
+for (const moss of mossModes) for (const horn of hornModes) for (const view of views) for (const counterweight of [0, 1]) {
+  const state = { moss, horn, view, counterweight };
+  const label = `moss ${moss} / horn ${horn} / view ${view} / counterweight ${counterweight}`;
   canyon.update(state);
   const deck = canyon.walkableMeshes.filter(shown);
   const visible = solids.filter(shown);
@@ -116,7 +119,8 @@ for (const moss of [0, 1, 2]) for (const horn of [0, 1]) for (const view of CANY
   }
   sweepClear(label);
   const scene = canyon.inspect();
-  check(scene.gateLit === (moss === 2 && horn === 1 && view === 2), 'goal lamp follows the final optical route');
+  check(scene.gateLit === (moss === 2 && horn === 2 && counterweight === 1 && view === 2), 'goal lamp follows the final optical route');
+  check(scene.counterweight.latched === Boolean(counterweight), 'the counterweight lamp and real position reflect its latch');
   for (const [id, creature] of Object.entries(scene.creatures)) {
     check(creature.stop === state[id], `${id} stops exactly at the rule-selected station`);
     for (const foot of creature.feet) {
@@ -126,33 +130,45 @@ for (const moss of [0, 1, 2]) for (const horn of [0, 1]) for (const view of CANY
   }
 }
 
-for (const scenario of [
-  { state: { moss: 0, horn: 0, view: 0 }, kind: 'moss', id: 'moss', to: 1 },
-  { state: { moss: 1, horn: 0, view: 1 }, kind: 'horn', id: 'horn', to: 1 },
-  { state: { moss: 2, horn: 1, view: 2 }, kind: 'horn', id: 'horn', to: 0 },
-  { state: { moss: 1, horn: 1, view: 1 }, kind: 'bell', id: 'moss', to: 2 },
-  { state: { moss: 2, horn: 1, view: 2 }, kind: 'bell', id: 'moss', to: 1 },
-]) {
-  const { state, kind, id, to } = scenario;
+const scenarios = [
+  { from: { moss: 0 }, kind: 'moss', id: 'moss', to: 1 },
+  { from: { horn: 0 }, kind: 'horn', id: 'horn', to: 1 },
+  { from: { moss: 3, horn: 1 }, kind: 'horn', id: 'horn', to: 2 },
+  { from: { moss: 2, horn: 2, view: 2, counterweight: 1 }, kind: 'horn', id: 'horn', to: 0 },
+  { from: { moss: 1, horn: 1 }, kind: 'bell', id: 'moss', to: 3 },
+  { from: { moss: 3, horn: 1 }, kind: 'bell', id: 'moss', to: 1 },
+  { from: { moss: 3, horn: 1, view: 0 }, kind: 'echoBell', id: 'moss', to: 2 },
+  { from: { moss: 3, horn: 1, view: 0, counterweight: 1 }, kind: 'echoBell', id: 'moss', to: 2 },
+  { from: { moss: 2, horn: 1, counterweight: 1 }, kind: 'echoBell', id: 'moss', to: 3 },
+  { from: { moss: 3, horn: 1, view: 0 }, kind: 'counterweight', to: 1 },
+  { from: { moss: 2, horn: 1, view: 0 }, kind: 'counterweight', to: 1 },
+];
+for (const { from, kind, id, to } of scenarios) {
+  const state = { moss: 1, horn: 0, view: 1, counterweight: 0, ...from };
   for (let i = 0; i <= 86; i++) {
     const progress = i / 86;
     const motion = { kind, from: state, to, progress };
     canyon.update(state, motion, progress * 6);
     const inspection = canyon.inspect();
-    const sprite = inspection.creatures[id];
-    const expected = creaturePose(id, state, motion);
-    check(sprite.position.distanceTo(vector(expected.position)) < 1e-8, `${id} mesh follows its real route during ${kind}`);
-    if (i > 0 && progress < .76) check(sprite.stop === null && sprite.moving, `${id} does not hold a pad while walking`);
-    if (progress >= .76) check(sprite.stop === to && !sprite.moving, `${id} stands on the arrival pad before its bridge extends`);
-    for (const foot of sprite.feet) {
-      support(foot, creatureWalkable, .035, `${id} foot during ${kind} frame ${i}`);
-      creatureFootSamples++;
+    if (id) {
+      const sprite = inspection.creatures[id];
+      const expected = creaturePose(id, state, motion);
+      check(sprite.position.distanceTo(vector(expected.position)) < 1e-8, `${id} mesh follows its real route during ${kind}`);
+      if (i > 0 && progress < .76) check(sprite.stop === null && sprite.moving, `${id} does not hold a pad while walking`);
+      if (progress >= .76) check(sprite.stop === to && !sprite.moving, `${id} stands on the arrival pad before its bridge extends`);
+      for (const foot of sprite.feet) {
+        support(foot, creatureWalkable, .035, `${id} foot during ${kind} frame ${i}`);
+        creatureFootSamples++;
+      }
+    } else {
+      check(inspection.counterweight.position >= 0 && inspection.counterweight.position <= 1, 'counterweight follows its limit stops');
+      if (i === 86) check(inspection.counterweight.latched, 'counterweight turns into its braced position');
     }
-    if (kind === 'bell') {
-      const entry = inspection.slabs.entrySpan.extension;
-      const exit = inspection.slabs.mossSpan.extension;
-      check(entry * exit < 1e-8, 'one moss creature cannot support both slabs');
-      if (progress > .24 && progress < .76) check(!entry && !exit, 'both moss slabs rest while it walks between pads');
+    if (kind === 'bell' || kind === 'echoBell') {
+      const { entrySpan, echoSpan, mossSpan, counterweightSpan } = inspection.slabs;
+      const extensions = [entrySpan.extension, echoSpan.extension, Math.max(mossSpan.extension, counterweightSpan.extension)];
+      check(extensions.filter(extension => extension > 1e-8).length <= 1, 'one moss creature cannot support different stations');
+      if (progress > .24 && progress < .76) check(extensions.every(extension => extension === 0), 'moss-controlled bridges retract while it walks between pads');
     }
     sweepClear(`${kind} to ${to}, frame ${i}`);
     motionFrames++;
@@ -170,7 +186,7 @@ function endFace(cap) {
 }
 
 for (const seam of CANYON.illusions) {
-  const state = { moss: 1, horn: 1, ...seam.when, view: seam.view };
+  const state = { moss: 1, horn: 1, counterweight: 0, ...seam.when, view: seam.view };
   canyon.update(state);
   const ends = caps.filter(cap => cap.seam === seam);
   const viewAxis = vector(CANYON.views[seam.view].axis).normalize();

@@ -127,6 +127,8 @@
 }
 .chapter-canyon .mechanism-marker[data-kind="moss"] .marker-symbol { color: #d3e6a4; }
 .chapter-canyon .mechanism-marker[data-kind="horn"] .marker-symbol { color: #e9bce0; }
+.chapter-canyon .mechanism-marker[data-kind="echoBell"] .marker-symbol { color: #d8d1ff; }
+.chapter-canyon .mechanism-marker[data-kind="counterweight"] .marker-symbol { color: #fac185; }
 .chapter-canyon .mechanism-marker:is(:hover, .active) .marker-symbol { color: inherit; }
 .chapter-canyon :is(.instruction, .control-hint, .connection-status, .loading, .text-button) { color: var(--muted); }
 .chapter-canyon .instruction { font-size: .9rem; letter-spacing: 0; }

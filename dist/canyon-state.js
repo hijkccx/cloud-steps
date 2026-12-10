@@ -16,6 +16,15 @@ const nodes = Object.freeze({
   hornTalk: place(-.9, 3.6, -4.3, 'horn'),
   bellWheel: place(1.35, 3.6, -4.3, 'bell'),
   finalBank: place(3.2, 3.6, -4.3),
+  echoBank: place(4.85, 3.6, -4.3, 'dock'),
+  echoNear: place(6.55, 3.6, -4.3, 'port'),
+  echoFar: place(7.75, 4.8, -5.5, 'port'),
+  echoCounter: place(9.15, 4.8, -5.5, 'counterweight'),
+  echoBellWheel: place(9.15, 4.8, -3.4, 'echoBell'),
+  echoReturnBank: place(9.15, 4.8, -1.9, 'dock'),
+  returnNear: place(6.45, 4.8, -1.9, 'port'),
+  returnFar: place(5.25, 3.6, -3.1, 'port'),
+  returnBend: place(3.2, 3.6, -3.1),
   finalStem: place(3.2, 3.6, -2, 'dock'),
   finalNear: place(3.2, 3.6, .25, 'port'),
   finalFar: place(2.05, 4.75, 1.4, 'port'),
@@ -28,13 +37,17 @@ const fixedEdges = freezeEdges([
   ['entryFar', 'courtBend'], ['courtBend', 'rampFoot'],
   ['rampFoot', 'rampTop'], ['rampTop', 'upperBend'],
   ['upperBend', 'hornTalk'], ['hornTalk', 'bellWheel'],
-  ['bellWheel', 'finalBank'], ['finalBank', 'finalStem'], ['exitStem', 'goal'],
+  ['bellWheel', 'finalBank'], ['finalBank', 'echoBank'], ['echoFar', 'echoCounter'],
+  ['echoCounter', 'echoBellWheel'], ['echoBellWheel', 'echoReturnBank'],
+  ['returnFar', 'returnBend'], ['finalBank', 'returnBend'], ['returnBend', 'finalStem'], ['exitStem', 'goal'],
 ]);
 
 const slabs = Object.freeze([
   { id: 'entrySpan', a: 'entryBank', b: 'entryNear', from: 'entryBank', when: when({ moss: 1 }) },
-  { id: 'hornSpan', a: 'finalStem', b: 'finalNear', from: 'finalStem', when: when({ horn: 1 }) },
+  { id: 'hornSpan', a: 'finalStem', b: 'finalNear', from: 'finalStem', when: when({ horn: 2, counterweight: 1 }) },
   { id: 'mossSpan', a: 'exitStem', b: 'finalFar', from: 'exitStem', when: when({ moss: 2 }) },
+  { id: 'echoSpan', a: 'echoBank', b: 'echoNear', from: 'echoBank', when: when({ moss: 3, horn: 1 }) },
+  { id: 'counterweightSpan', a: 'echoReturnBank', b: 'returnNear', from: 'echoReturnBank', when: when({ moss: 2, counterweight: 1 }) },
 ].map(Object.freeze));
 
 const views = Object.freeze([
@@ -46,8 +59,12 @@ const views = Object.freeze([
 const illusions = Object.freeze([
   { id: 'entrySeam', a: 'entryNear', b: 'entryFar', aBank: 'entryBank', bBank: 'courtBend',
     direction: point(1, 0, 0), view: 1, label: '叶纹桥口', when: when({ moss: 1 }) },
+  { id: 'echoSeam', a: 'echoNear', b: 'echoFar', aBank: 'echoBank', bBank: 'echoCounter',
+    direction: point(1, 0, 0), view: 0, label: '回声桥口', when: when({ moss: 3, horn: 1 }) },
+  { id: 'returnSeam', a: 'returnNear', b: 'returnFar', aBank: 'echoReturnBank', bBank: 'returnBend',
+    direction: point(-1, 0, 0), view: 1, label: '配重桥口', when: when({ moss: 2, counterweight: 1 }) },
   { id: 'finalSeam', a: 'finalNear', b: 'finalFar', aBank: 'finalStem', bBank: 'exitStem',
-    direction: point(0, 0, 1), view: 2, label: '钟纹桥口', when: when({ moss: 2, horn: 1 }) },
+    direction: point(0, 0, 1), view: 2, label: '钟纹桥口', when: when({ moss: 2, horn: 2, counterweight: 1 }) },
 ].map(Object.freeze));
 
 const creature = (name, width, coords, indices) => {
@@ -61,15 +78,17 @@ const creatures = Object.freeze({
   moss: creature('苔团', .84, [
     [-10.05, 1, -.32], [-10.05, 1, 2.12], [-6.9, 1, 2.12], [-6.15, 1, 2.12],
     [-6.15, 1, 5.85], [-2.5, 2.8, 5.85], [1, 4.75, 5.85],
-  ], [0, 2, 6]),
-  horn: creature('岩角', .95, [[-.9, 3.6, -5.6], [1.45, 3.6, -5.6]], [0, 1]),
+  ], [0, 2, 6, 4]),
+  horn: creature('岩角', .95, [[-.9, 3.6, -5.6], [1.45, 3.6, -5.6], [3.35, 3.6, -5.6]], [0, 1, 2]),
 });
 
 const controlNodes = Object.freeze({
   moss: Object.freeze(['mossTalk']),
   horn: Object.freeze(['hornTalk']),
   bell: Object.freeze(['bellWheel']),
-  view: Object.freeze(['start', 'mossTalk', 'courtBend', 'hornTalk', 'bellWheel']),
+  echoBell: Object.freeze(['echoBellWheel']),
+  counterweight: Object.freeze(['echoCounter']),
+  view: Object.freeze(['start', 'mossTalk', 'courtBend', 'hornTalk', 'bellWheel', 'echoCounter', 'echoBellWheel']),
 });
 const describe = (label, icon, description, options) => Object.freeze({
   label, icon, description,
@@ -79,17 +98,26 @@ const actions = Object.freeze({
   moss: describe('苔团', '♣', '青苔怪熟悉峡谷的碎石小径。它愿意用自己的重量帮你搭桥。', [
     [1, '请去压低处踏板', '苔团走到下层踏板，伸出谷口的短桥'],
   ]),
-  horn: describe('岩角', '◇', '岩角可以压住高台的重踏板。它还知道苔团会怎样回应钟声。', [
-    [1, '请帮忙压住岩台', '岩角走到重踏板，伸出近侧的终桥'],
-    [0, '请岩角回来', '岩角离开踏板，近侧的终桥收回'],
+  horn: describe('岩角', '◇', '岩角可以压住一处重踏板，分别给回声桥和终桥承重。', [
+    [1, '请去回声承重台', '回声桥还需要苔团在回声踏板协力'],
+    [2, '请去终桥承重台', '与已扣住的配重一起撑起近侧终桥'],
+    [0, '请岩角回来', '岩角回到石台旁，离开承重踏板'],
   ]),
-  bell: describe('双音钟', '♪', '两种不同的钟声分别叫苔团走向低处与高处。换站会改变两边的路。', [
+  bell: describe('谷钟', '♪', '谷钟可以召回苔团，也可以呼唤它走向回声踏板。', [
     [1, '敲低音', '唤苔团回到低处踏板'],
-    [2, '敲高音', '叫苔团走向峡谷对面的高处踏板'],
+    [3, '敲回声音', '让苔团踩上回声踏板，与岩角合力撑起回声桥'],
+  ]),
+  echoBell: describe('塔钟', '♫', '塔钟的高音能传到峡谷高处。苔团一旦离开回声踏板，来时的桥就会收回。', [
+    [3, '敲回声音', '唤苔团回到回声踏板，恢复来时短桥'],
+    [2, '敲高音', '让苔团踩上高处踏板，为回程桥和远侧终桥承重'],
+  ]),
+  counterweight: describe('回程配重', '↧', '苔团踩住回声踏板时，拉索是松的。先扣住配重，再让苔团走上高处踏板拉出回程桥。', [
+    [1, '扣住配重', '松开回程桥的拉索，让高处踏板带动桥面'],
+    [0, '松开配重', '收回配重拉索'],
   ]),
   view: describe('观察方向', '◉', '在固定观景点找能完整对齐的一对带纹路的桥口。', [
-    [0, '斜看', '观察峡谷的全貌与高差'],
-    [1, '望谷', '观察谷底的叶纹桥口'],
+    [0, '斜看', '观察通往回声塔的桥口'],
+    [1, '望谷', '观察叶纹桥口和回程的配重桥口'],
     [2, '看高台', '观察高处的钟纹桥口'],
   ]),
 });
@@ -100,15 +128,15 @@ export const CANYON = Object.freeze({
   edges: freezeEdges([...fixedEdges,
     ...slabs.map(({ a, b }) => [a, b]), ...illusions.map(({ a, b }) => [a, b]),
   ]),
-  camera: Object.freeze({ target: point(-1.2, 2.3, .5), height: 13.8, minWidth: 20, overviewHeight: 16.8 }),
+  camera: Object.freeze({ target: point(-.45, 2.8, .1), height: 14, minWidth: 23, overviewHeight: 17 }),
 });
 
-const defaults = Object.freeze({ moss: 0, horn: 0, view: 0 });
-const actionField = kind => kind === 'bell' ? 'moss' : kind;
+const defaults = Object.freeze({ moss: 0, horn: 0, view: 0, counterweight: 0 });
+export const actionField = kind => kind === 'bell' || kind === 'echoBell' ? 'moss' : kind;
 const up = point(0, 1, 0);
-const valid = state => Number.isInteger(state.moss) && state.moss >= 0 && state.moss <= 2 &&
-  Number.isInteger(state.horn) && state.horn >= 0 && state.horn <= 1 &&
-  Number.isInteger(state.view) && state.view >= 0 && state.view < views.length;
+const inRange = (value, max) => Number.isInteger(value) && value >= 0 && value <= max;
+const valid = state => inRange(state.moss, 3) && inRange(state.horn, 2) &&
+  inRange(state.view, views.length - 1) && inRange(state.counterweight, 1);
 const matches = (state, conditions) => Object.entries(conditions).every(([key, value]) => state[key] === value);
 const clamp = value => Math.min(1, Math.max(0, value));
 
@@ -252,12 +280,18 @@ export class CanyonState {
     if (!Object.hasOwn(actions, kind) || !actionOptions(kind).some(option => option.value === value)) return '请选择有效的操作。';
     if (!controlNodes[kind].includes(this.position)) {
       if (kind === 'view') return '请先走到固定观景点。';
-      if (kind === 'bell') return '请先走到双音钟旁。';
+      if (kind === 'bell' || kind === 'echoBell') return '请先走到要敲的钟旁。';
+      if (kind === 'counterweight') return '请先走到回声塔的配重旁。';
       return '请先走到伙伴附近再开口。';
     }
-    if (kind === 'bell' && this.moss === 0) return '还没与苔团约好钟声信号。';
+    if ((kind === 'bell' || kind === 'echoBell') && this.moss === 0) return '还没与苔团约好钟声信号。';
     if (this[actionField(kind)] === value) {
-      return kind === 'view' ? '正在这个观察方向。' : '伙伴已经在那个位置。';
+      if (kind === 'view') return '正在这个观察方向。';
+      if (kind === 'counterweight') return '配重已经就位。';
+      return '伙伴已经在那个位置。';
+    }
+    if (kind === 'counterweight' && value === 1 && this.moss !== 3) {
+      return '拉索已经绷紧。先用塔钟让苔团回到回声踏板。';
     }
     return '';
   }
@@ -269,7 +303,7 @@ export class CanyonState {
   #capture() {
     return {
       started: this.started, position: this.position, moss: this.moss, horn: this.horn,
-      view: this.view, won: this.won, steps: this.steps, actions: this.actions,
+      view: this.view, counterweight: this.counterweight, won: this.won, steps: this.steps, actions: this.actions,
       viewsChanged: this.viewsChanged,
     };
   }
@@ -286,7 +320,7 @@ export class CanyonState {
     const route = findPath(this.position, to, this);
     if (!route) {
       this.lastError = to === CANYON.goal
-        ? '出口还不通。看看两位伙伴所在的踏板，以及钟纹桥口。'
+        ? '出口还不通。看看两位伙伴的站位、配重和钟纹桥口。'
         : '道路还没接通。留意伸缩桥和桥口上的图案。';
       return null;
     }

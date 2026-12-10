@@ -310,6 +310,11 @@ export class AudioEngine {
         this._tone(392, now, 1.18, 0.082);
         this._tone(1082, now, 0.37, 0.029);
         break;
+      case 'bell-echo':
+        this._tone(293.66, now, 0.95, 0.081);
+        this._tone(809, now, 0.36, 0.026);
+        this._tone(293.66, now + 0.24, 0.67, 0.034);
+        break;
       case 'connect':
         [74, 78, 81].forEach((note, index) => this._piano(note, now + index * 0.09, 0.65, this._sfx, 1.6));
         break;

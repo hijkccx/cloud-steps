@@ -1,6 +1,6 @@
 import * as THREE from './vendor/three.module.js';
 import {
-  CANYON, CanyonState, activeEdges, controlCandidates, findPath,
+  CANYON, CanyonState, actionField, activeEdges, controlCandidates, findPath,
   nodeFace, nodePosition, nodeUp, seamIsOpen,
 } from './canyon-state.js';
 import { buildCanyonScene } from './canyon-scene.js';
@@ -43,30 +43,36 @@ let markerLayoutDirty = true, time = 0, elapsed = 0, lastFrame = 0, toastTimer;
 let stageName = '', hintLevel = 0;
 
 const entranceNodes = new Set(['start', 'mossTalk', 'entryBank', 'entryNear']);
-const finalSeam = CANYON.illusions.at(-1);
-const controlKinds = ['moss', 'horn', 'bell'];
-const durations = { moss: 2, horn: 1.36, bell: 3.85, view: .76 };
+const echoNodes = new Set(['echoFar', 'echoCounter', 'echoBellWheel', 'echoReturnBank', 'returnNear']);
+const finalSeam = CANYON.illusions.find(seam => seam.id === 'finalSeam');
+const returnSeam = CANYON.illusions.find(seam => seam.id === 'returnSeam');
+const controlKinds = Object.keys(CANYON.actions).filter(kind => kind !== 'view');
+const bellKinds = new Set(['bell', 'echoBell']);
+const bellSounds = { 1: 'bell-low', 2: 'bell-high', 3: 'bell-echo' };
+const mossStops = ['在入口', '低处踏板', '高处踏板', '回声踏板'];
+const hornStops = ['在石台旁', '回声承重台', '终桥承重台'];
+const durations = { moss: 2, horn: 1.65, bell: 2.8, echoBell: 2.8, counterweight: 1.2, view: .76 };
 const conversations = {
   moss: {
     species: '青苔怪',
     greeting: state => state.moss === 0 ? '正好，我叫苔团。低处那块踏板光靠风可压不下去。你要过桥吗？' :
-      '我还压着踏板呢。你要是走远了，双音钟的声音也能传到我这里。',
+      '我还压着踏板呢。你要是走远了，峡谷里的钟声也能传到我这里。',
     questions: [
       { id: 'moss-short-bridge', prompt: '怎么过第一段桥？',
         reply: '我一踩上低处踏板，叶纹短桥就会伸出。从Ⅱ「望谷」看，两个叶纹桥口能拼到一起。' },
       { id: 'moss-bells', prompt: '远处的钟是做什么的？',
-        reply: '低音叫我留在谷底，高音叫我沿小路上去。要是我上去了，谷底的桥就会收回。' },
+        reply: '低音叫我留在谷底，回声叫我到峡谷中段。高处要听塔上传来的钟声。我一离开脚下的踏板，之前撑着的桥就会收回。' },
     ],
   },
   horn: {
     species: '岩角怪',
-    greeting: state => state.horn === 0 ? '苔团把你送到这儿了？上面的桥分两段，我够重，能压住近侧那块岩台。' :
-      '我这头已经撑住了。钟纹桥的另外一半，还得看苔团站在哪儿。',
+    greeting: state => state.horn === 0 ? '我能撑通向回声塔的桥，也能撑终桥的一端。每块岩台都得我亲自站上去。' :
+      `我正压着${hornStops[state.horn]}。要我换位置的话，这边的桥也会跟着动。`,
     questions: [
       { id: 'horn-bells', prompt: '钟声怎么用？',
-        reply: '到右边的双音钟旁敲高音，苔团就会去高处踏板，撑起对面的半桥。想回谷底时，可以敲低音。' },
+        reply: '这里的钟只能把苔团叫回谷底，或叫到回声踏板。能叫它上高处的钟在回声塔上。它一走开，回声桥就会收回。' },
       { id: 'horn-upper-bridge', prompt: '两段桥怎么接上？',
-        reply: '桥的两段位置不同。等两边都伸出来，在固定台上换到Ⅲ「看高台」，找拼成一对的钟纹。' },
+        reply: '我得站在终桥的岩台上，苔团得去高处，终桥才会伸出两段。塔里的配重牵着回程桥，也牵着终桥的锁。等路面伸出来，再找能拼到一起的钟纹。' },
     ],
   },
 };
@@ -88,19 +94,67 @@ const stages = {
     ],
   },
   resident: {
-    title: '走上石坡找岩角',
-    detail: '上层桥的两端各连着一块踏板。',
+    title: '问岩角哪条路能通向塔',
+    detail: '它每次只能站在一块承重台上。',
     hints: [
-      '沿石坡走上高台，见到岩角后可以问它桥的事。',
-      '请岩角压住重踏板，它能让靠近你的一段桥伸出。',
+      '沿石坡走上高台，问岩角两座钟各能把苔团叫到哪里。',
+      '先请岩角去回声承重台。去孤塔要用这块岩台。',
     ],
   },
-  bell: {
-    title: '让对面的半桥伸出',
-    detail: '双音钟能把信号传给走在远处的苔团。',
+  echoDispatch: {
+    title: '接出通往回声塔的路',
+    detail: '仔细看看钟声把苔团叫到哪一块踏板。',
     hints: [
-      '岩角知道两种钟声分别通往哪里。',
-      '在双音钟敲高音。苔团会沿自己的小路去高处踏板，峡谷上方的另一段桥会伸出。',
+      '回声桥由两块踏板共同撑住。问岩角关于钟声的事。',
+      '请岩角压住回声承重台，在谷钟敲回声，把苔团叫到回声踏板。',
+    ],
+  },
+  echoCrossing: {
+    title: '过桥去回声塔',
+    detail: '伸出的路只在一个方向与塔的桥口对齐。',
+    hints: [
+      '找颜色和纹样相同的两处桥口。',
+      '在固定台切换到Ⅰ「斜看」，再点对岸的回声塔。',
+    ],
+  },
+  tower: {
+    title: '找到回声塔的退路',
+    detail: '钟会改变苔团的站位，先看看塔上的配重。',
+    hints: [
+      '回声踏板一旦松开，来时的桥就会收回。塔上还有另一处桥口。',
+      '趁苔团还在回声踏板，先扣住配重。苔团踩上高处踏板之后，回程桥才会伸出。',
+    ],
+  },
+  towerRecover: {
+    title: '先给配重松开拉索',
+    detail: '苔团去了高处，配重的拉索已经绷紧。',
+    hints: [
+      '塔钟还能让苔团回到来时的踏板。',
+      '敲塔钟的回声，让苔团回到回声踏板。拉索松开后再扣住配重。',
+    ],
+  },
+  towerBell: {
+    title: '用塔上的钟给苔团传信',
+    detail: '回程配重已就位，看看哪一种钟声能让另一段路伸出。',
+    hints: [
+      '塔上的钟和来路旁的钟能传给苔团不同信号。',
+      '在塔钟敲高音，把苔团叫到高处踏板。它离开中段后，来时的桥会收起。',
+    ],
+  },
+  towerReturn: {
+    title: '从另一侧走回主台',
+    detail: '来路已经收起，辨认新的桥口。',
+    hints: [
+      '塔的另一端还有一组花纹。先把视角换一下。',
+      '切换到Ⅱ「望谷」，沿接好的回程桥返回，去找岩角。',
+    ],
+  },
+  terminalSupport: {
+    title: '让岩角换到终桥承重台',
+    detail: '苔团在高处了，终桥还缺靠近你的那半段。',
+    hints: [
+      '这次需要岩角撑另一段桥。',
+      '回到岩角旁，请它离开回声承重台，改去终桥承重台。',
     ],
   },
   exit: {
@@ -121,8 +175,13 @@ const stages = {
 function currentStage() {
   if (state.won) return 'won';
   if (entranceNodes.has(state.position)) return state.moss ? 'crossing' : 'entrance';
-  if (!state.horn) return 'resident';
-  return state.moss === 2 ? 'exit' : 'bell';
+  if (echoNodes.has(state.position)) {
+    if (!state.counterweight) return state.moss === 2 ? 'towerRecover' : 'tower';
+    return state.moss === 2 ? 'towerReturn' : 'towerBell';
+  }
+  if (state.moss === 2) return state.horn === 2 ? 'exit' : 'terminalSupport';
+  if (state.moss === 3 && state.horn === 1) return 'echoCrossing';
+  return state.horn ? 'echoDispatch' : 'resident';
 }
 
 function busy() {
@@ -182,6 +241,12 @@ function frameScene(mode, instant = false) {
 
 function seamActive(seam) {
   return !motion && seamIsOpen(seam, state);
+}
+
+function keepTravellerInFrame() {
+  if (!follow) return;
+  const p = feet.clone().project(camera);
+  if (Math.abs(p.x) > .8 || Math.abs(p.y) > .77) frameScene('follow');
 }
 
 function opticalOffset(point) {
@@ -416,7 +481,7 @@ function showControl(kind) {
     button.type = 'button';
     button.dataset.mechanism = kind;
     button.dataset.value = String(value);
-    button.setAttribute('aria-pressed', String(state[kind === 'bell' ? 'moss' : kind] === value));
+    button.setAttribute('aria-pressed', String(state[actionField(kind)] === value));
     const title = document.createElement('strong');
     const caption = document.createElement('small');
     const error = state.actionError(kind, value);
@@ -461,7 +526,7 @@ function operate(kind, value) {
   byId('toast').classList.remove('visible');
   motion = {
     kind, from: before, to: value, elapsed: 0, progress: 0,
-    duration: reducedMotion ? (kind === 'bell' ? .8 : .35) : durations[kind],
+    duration: reducedMotion ? (bellKinds.has(kind) ? .8 : .35) : durations[kind],
   };
   if (kind === 'view') {
     motion.axis = cameraAxis.clone();
@@ -469,10 +534,13 @@ function operate(kind, value) {
   }
   halo.visible = false;
   if (kind === 'moss') toast('苔团  我去低处踏板，你在这里等桥伸出来。');
-  if (kind === 'horn') toast(value ? '岩角  我去压住岩台，撑住这一半。' : '岩角  好，我先回来。');
-  if (kind === 'bell') {
-    toast(value === 1 ? '低音响起，苔团走向低处踏板。' : '高音响起，苔团走向高处踏板。');
-    audio.play(value === 1 ? 'bell-low' : 'bell-high');
+  if (kind === 'horn') toast(value ? `岩角  我去${hornStops[value]}。` : '岩角  好，我先回来。');
+  if (bellKinds.has(kind)) {
+    const sound = { 1: '低音', 2: '高音', 3: '回声' }[value];
+    toast(`${sound}响起，苔团走向${mossStops[value]}。`);
+    audio.play(bellSounds[value]);
+  } else if (kind === 'counterweight') {
+    audio.play('rotate');
   } else {
     audio.play('tap');
   }
@@ -527,9 +595,8 @@ function nextSegment() {
   if (state.won) {
     halo.visible = false;
     showWin();
-  } else if (follow) {
-    const p = feet.clone().project(camera);
-    if (Math.abs(p.x) > .8 || Math.abs(p.y) > .77) frameScene('follow');
+  } else {
+    keepTravellerInFrame();
   }
   refresh();
 }
@@ -537,6 +604,8 @@ function nextSegment() {
 function refresh() {
   const snapshot = state.snapshot();
   const stage = currentStage();
+  const changing = motion?.kind;
+  const changingMoss = changing === 'moss' || bellKinds.has(changing);
   if (stage !== stageName) {
     stageName = stage;
     hintLevel = 0;
@@ -545,11 +614,12 @@ function refresh() {
   }
   byId('objective-title').textContent = stages[stage].title;
   byId('objective-detail').textContent = stages[stage].detail;
-  byId('moss-status').textContent = motion?.kind === 'moss' || motion?.kind === 'bell' ? '正在走动' :
-    ['在入口', '压着低处踏板', '压着高处踏板'][state.moss];
-  byId('horn-status').textContent = motion?.kind === 'horn' ? '正在走动' : state.horn ? '压着岩台' : '在石台旁';
+  byId('moss-status').textContent = changingMoss ? '正在走动' : mossStops[state.moss];
+  byId('horn-status').textContent = changing === 'horn' ? '正在走动' : hornStops[state.horn];
+  byId('return-status').textContent = changing === 'counterweight' ? '调整中' :
+    seamActive(returnSeam) ? '已接通' : state.counterweight ? '配重已就位' : '配重未就位';
   byId('gate-status').textContent = seamActive(finalSeam) ? '已接通' :
-    state.moss === 2 && state.horn && !motion ? '两段已伸出' : '尚未接通';
+    !motion && seamIsOpen(finalSeam, { ...snapshot, view: finalSeam.view }) ? '两段已伸出' : '尚未接通';
   byId('undo-button').disabled = !snapshot.canUndo || busy();
   for (const button of views) {
     const view = Number(button.dataset.view);
@@ -562,9 +632,10 @@ function refresh() {
   byId('connection-status').classList.toggle('connected', Boolean(seam));
   byId('connection-text').textContent = seam ? seam.label + '已对齐' : '观察同纹桥口';
   byId('instruction').textContent = state.won ? '第五关完成' :
-    motion?.kind === 'moss' || motion?.kind === 'bell' ? '苔团沿自己的石径走向踏板' :
-    motion?.kind === 'horn' ? '岩角沿高台走动' :
-    motion?.kind === 'view' ? '正在切换观察方向' :
+    changingMoss ? '苔团沿自己的石径走向踏板' :
+    changing === 'horn' ? '岩角沿高台走动' :
+    changing === 'counterweight' ? '回程配重正在移动' :
+    changing === 'view' ? '正在切换观察方向' :
     walk ? '旅人沿接通的道路行走' : '点击道路行走，点击居民走近交谈';
   if (!motion) environment.update(snapshot, null, time);
   refreshRoads();
@@ -604,6 +675,7 @@ function animate(delta) {
       state.finishAction();
       motion = null;
       feet.copy(at(state.position));
+      if (m.kind === 'view') keepTravellerInFrame();
       if (CANYON.illusions.some(seamActive)) audio.play('connect');
       refresh();
     }
