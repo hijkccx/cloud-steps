@@ -88,7 +88,7 @@ try {
     await ready();
     check('第三关胜利界面有下一关链接', await page.locator('#next-level-link').getAttribute('href') === './fourth.html');
     await page.locator('#chapter-menu-button').click();
-    check('旧存档入口也显示四关', (await page.locator('#chapter-progress').textContent()).includes('/ 4'));
+    check('旧存档入口也显示五关', (await page.locator('#chapter-progress').textContent()).includes('/ 5'));
     await page.locator('[data-chapter-link="4"]').click();
     await page.waitForURL('**/fourth.html');
     await ready();
@@ -138,6 +138,7 @@ try {
     await walk('goal');
     await page.locator('#win-dialog').waitFor({ state: 'visible' });
     check('实际抵达光门才能完成第四关', (await snapshot()).won);
+    check('第四关通关后能进入第五关', await page.locator('#next-level-link').isVisible() && await page.locator('#next-level-link').getAttribute('href') === './fifth.html');
     check('真实完成记录写入浏览器', await page.evaluate(() => JSON.parse(localStorage.getItem('cloudsteps-progress-v1')).completed.includes(4)));
     await screenshot('win');
     await page.locator('#stay-button').click();

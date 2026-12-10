@@ -10,7 +10,9 @@
 
 第四关 <https://cloud-steps-garden.chenchuanxin2024.chatgpt.site/fourth>
 
-顶部的“关卡”菜单可直接选择任意一关。前三关通关后可前往下一关。完成标记保存在当前浏览器，浏览器拒绝存储时仍可正常进入和游玩。
+第五关 <https://cloud-steps-garden.chenchuanxin2024.chatgpt.site/fifth>
+
+顶部的“关卡”菜单可直接选择任意一关。前四关通关后可前往下一关。完成标记保存在当前浏览器，浏览器拒绝存储时仍可正常进入和游玩。
 
 ## 操作
 
@@ -48,11 +50,15 @@ A、B 两座潮台由配重链连接：低潮 A 在下层、B 在上层；平潮
 
 旅人在日纹或月纹踏板上可以留下影子。新踏板接手时，原来的踏板同时失去供能。旅人留在固定平台上，旧桥收回，新的路可通过相应角度接通。中央平台和高台的手轮控制同一座镜桥，两次转动改变它接向哪一侧。日纹供能、镜桥与桥口对齐后，走进光门完成关卡。
 
+## 第五关机关
+
+点击苔团或岩角的交谈标记，旅人会走到可到达的交谈点。对话可以单独询问线索，也可以请怪物沿自己的石径去压住踏板。高低钟声把苔团引到不同的踏板，岩角撑起另一段桥。等两位伙伴到位，从观景台对齐桥口，再实际走进峡谷光门。
+
 ## 开发与部署
 
-本地运行 `node server.mjs`，打开 <http://127.0.0.1:4173/>，然后使用关卡菜单。也可直接打开 `/second.html`、`/third.html` 或 `/fourth.html`。
+本地运行 `node server.mjs`，打开 <http://127.0.0.1:4173/>，然后使用关卡菜单。也可直接打开 `/second.html`、`/third.html`、`/fourth.html` 或 `/fifth.html`。
 
-上次导出的 Cloudflare 部署包为 `云阶-三关进阶版-Cloudflare-Pages.zip`，包含前三关、中文部署说明及 Three.js MIT 许可证。第四关可以通过公开网页进入。
+上次导出的 Cloudflare 部署包为 `云阶-三关进阶版-Cloudflare-Pages.zip`，包含前三关、中文部署说明及 Three.js MIT 许可证。第四关和第五关可以通过公开网页进入。
 
 主要源码：
 
@@ -60,6 +66,7 @@ A、B 两座潮台由配重链连接：低潮 A 在下层、B 在上层；平潮
 - `dist/second-main.js`、`tide-layout.js`、`tide-state.js`、`tide-scene.js`：第二关。
 - `dist/third-main.js`、`star-state.js`、`star-scene.js`：第三关。
 - `dist/fourth-main.js`、`mirror-state.js`、`mirror-scene.js`：第四关。
+- `dist/fifth-main.js`、`canyon-state.js`、`canyon-scene.js`：第五关。
 - `dist/scene-kit.js`：第二关生产场景与几何验证共用的构建器及旅人模型。
 - `dist/chapters.js`、`chapters.css`：关卡导航、完成标记和第二关界面配色。
 - `scripts/export-cloudflare.mjs`：递归收集三页依赖并导出部署包。

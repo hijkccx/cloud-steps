@@ -1,0 +1,155 @@
+.chapter-canyon {
+  --ink: #fcf3e8;
+  --muted: #e2c8c2;
+  --line: #e7a99155;
+  --canyon-accent: #ffd1a0;
+  --canyon-text: #fff3e4;
+  --canyon-panel: #48343bf8;
+  background: radial-gradient(ellipse at 67% 39%, #805a51 0%, #624650 38%, #473549 75%, #31243c 100%);
+  color: var(--canyon-text);
+  color-scheme: dark;
+}
+.chapter-canyon :is(button, a, input, #scene):focus-visible { outline-color: var(--canyon-accent); }
+.chapter-canyon .topbar { background: #392a44ef; border-bottom-color: var(--line); }
+.chapter-canyon .brand > svg, .chapter-canyon .chapter-current { color: var(--canyon-accent); }
+.chapter-canyon .brand small { color: var(--muted); }
+.chapter-canyon :is(.icon-button, .chapter-toggle, .view-nav) {
+  background: #594455;
+  border-color: var(--line);
+  color: var(--canyon-text);
+}
+.chapter-canyon :is(.icon-button, .chapter-toggle):is(:hover, .active, [aria-expanded=true]) { background: #795359; }
+.chapter-canyon :is(.view-label, .view-nav button) { color: var(--muted); }
+.chapter-canyon .view-nav button[aria-pressed=true],
+.chapter-canyon .view-nav button:not(:disabled):hover { background: #f0b997; color: #3e2737; }
+.chapter-canyon .view-nav button:disabled { opacity: .55; }
+.chapter-canyon .view-nav button[aria-pressed=true]:disabled { opacity: 1; }
+.chapter-canyon :is(.chapter-menu, .mechanism-panel, .audio-panel, .modal) {
+  color: var(--canyon-text);
+  background: var(--canyon-panel);
+  border-color: var(--line);
+  box-shadow: 0 14px 42px #25172890;
+}
+.chapter-canyon .mechanism-panel {
+  top: 119px;
+  left: 30px;
+  right: auto;
+  width: 230px;
+  max-height: calc(100% - 184px);
+  padding: 16px 17px;
+}
+.chapter-canyon:has(#mechanism-panel:not([hidden])) .chapter-panel {
+  visibility: hidden;
+  pointer-events: none;
+}
+.chapter-canyon .chapter-link { color: var(--canyon-text); }
+.chapter-canyon .chapter-link:is(.is-current, :hover) { background: #65434f; border-color: #ebba926f; }
+.chapter-canyon :is(.chapter-link [data-chapter-status], .chapter-link > small, .chapter-menu-foot) { color: var(--muted); }
+.chapter-canyon .chapter-link.is-complete [data-chapter-status] { color: var(--canyon-accent); }
+.chapter-canyon .intro h1 {
+  color: #fdf0d9;
+  font-size: clamp(3.4rem, 6vw, 5.4rem);
+  letter-spacing: .075em;
+  line-height: 1.05;
+}
+.chapter-canyon .intro h1 span { color: #f1ac89; }
+.chapter-canyon .intro-copy { color: var(--muted); font: .95rem/1.7 system-ui, sans-serif; }
+.chapter-canyon .primary-button,
+.chapter-canyon .win-buttons.has-next #replay-button { background: var(--canyon-accent); border-color: var(--canyon-accent); color: #392739; font-size: .875rem; }
+.chapter-canyon .primary-button:hover,
+.chapter-canyon .win-buttons.has-next #replay-button:hover { background: #ffe1b2; }
+.chapter-canyon .chapter-panel { top: 121px; }
+.chapter-canyon :is(.chapter-panel h2, .mechanism-panel h2, .modal h2) { color: #fcf0e3; }
+.chapter-canyon .chapter-panel h2 { margin-top: 0; }
+.chapter-canyon .objective h3 { color: #ffd8a6; font-size: 1rem; }
+.chapter-canyon :is(.objective p, .section-label, .status-name, .mechanism-panel > p, .modal li > span, .modal-note, .panel-heading) {
+  color: var(--muted);
+  font-size: .875rem;
+  line-height: 1.65;
+  letter-spacing: 0;
+}
+.chapter-canyon .status-value { color: var(--canyon-text); font-size: .875rem; }
+.chapter-canyon .status-icon,
+.chapter-canyon .hint-button { color: var(--canyon-accent); }
+.chapter-canyon .hint-button { font-size: .875rem; letter-spacing: 0; }
+.chapter-canyon .hint-button:hover { background: #ffcc9627; color: #ffe6bd; }
+.chapter-canyon .hint-text { background: #644853; border-color: var(--canyon-accent); color: #fff1e5; font-size: .875rem; line-height: 1.7; }
+.chapter-canyon .mechanism-markers button {
+  min-height: 36px;
+  background: #452c42f4;
+  border-color: #efc699a0;
+  color: #ffe2b9;
+  box-shadow: 0 2px 10px #2f132a86;
+}
+.chapter-canyon .mechanism-markers button:is(:hover, .active) { background: #efca9d; border-color: #efca9d; color: #3d2637; }
+.chapter-canyon .marker-label { font-size: .78rem; letter-spacing: 0; max-width: 86px; opacity: 1; }
+.canyon-marker-leader {
+  position: absolute;
+  height: 0;
+  border-top: 1px dashed #ffdba482;
+  transform-origin: left center;
+  pointer-events: none;
+}
+.chapter-canyon .mechanism-options button { background: #5f4150; border-color: #f0c2a466; color: #fcf0e3; letter-spacing: 0; }
+.chapter-canyon .mechanism-options button:not(:disabled):hover { background: #79545c; border-color: #f7bb95; }
+.chapter-canyon .mechanism-options button[aria-pressed=true] { background: #f6c6a4; color: #412738; }
+.chapter-canyon .mechanism-options button strong { font-size: .9rem; }
+.chapter-canyon .mechanism-options button small { font-size: .8rem; opacity: .82; }
+.chapter-canyon .mechanism-panel[data-conversation] > p {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border-left: 2px solid #f6c69899;
+  border-radius: 0 6px 6px 0;
+  background: #ffe5c613;
+  color: var(--canyon-text);
+}
+.chapter-canyon .mechanism-panel[data-conversation="moss"] > p { border-color: #bdcf8f; }
+.chapter-canyon .mechanism-panel[data-conversation="horn"] > p { border-color: #e3b5d4; }
+.chapter-canyon .dialogue-questions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: 0 0 14px;
+}
+.chapter-canyon .dialogue-questions button {
+  padding: 6px 9px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--muted);
+  font-size: .8125rem;
+  text-align: left;
+}
+.chapter-canyon .dialogue-questions button:is(:hover, [aria-pressed="true"]) {
+  border-color: #ffd1a0b4;
+  background: #ffd1a018;
+  color: var(--canyon-text);
+}
+.chapter-canyon .mechanism-marker[data-kind="moss"] .marker-symbol { color: #d3e6a4; }
+.chapter-canyon .mechanism-marker[data-kind="horn"] .marker-symbol { color: #e9bce0; }
+.chapter-canyon .mechanism-marker:is(:hover, .active) .marker-symbol { color: inherit; }
+.chapter-canyon :is(.instruction, .control-hint, .connection-status, .loading, .text-button) { color: var(--muted); }
+.chapter-canyon .instruction { font-size: .9rem; letter-spacing: 0; }
+.chapter-canyon :is(.control-hint, .connection-status) { font-size: .8rem; letter-spacing: 0; }
+.chapter-canyon .control-hint:last-child { display: flex; }
+.chapter-canyon .connection-status.connected { color: #ffe2ad; }
+.chapter-canyon .connection-status.connected > span:first-child { background: var(--canyon-accent); }
+.chapter-canyon .toast { background: #513547; border-color: var(--line); color: #fff0d3; font-size: .875rem; }
+.chapter-canyon .modal::backdrop { background: #251829a6; }
+.chapter-canyon .win-stats :is(strong, span) { color: #edd0bc; }
+.chapter-canyon .win-buttons.has-next #return-fourth-link { background: transparent; border-color: #e6ae9680; color: var(--canyon-text); }
+.chapter-canyon .win-buttons.has-next #return-fourth-link:hover { background: #6d4657; }
+.chapter-canyon .webgl-error { background: #624557; border-color: var(--line); color: #fff0d3; }
+
+@media (max-height: 670px) {
+  .chapter-canyon .chapter-panel { top: 103px; }
+  .chapter-canyon .mechanism-panel { top: 95px; max-height: calc(100% - 152px); }
+  .chapter-canyon .journal-status { margin-top: 13px; }
+  .chapter-canyon .instruction { font-size: .85rem; }
+}
+@media (max-width: 1180px) {
+  .chapter-canyon .mechanism-panel { left: 22px; width: 207px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .chapter-canyon :is(.intro, .toast, .mechanism-markers button) { transition-duration: 0s; }
+}

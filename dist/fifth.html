@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#332646">
+  <meta name="description" content="云阶第五关「鸣石峡谷」。顺着石路拜访峡谷里的怪物，用钟声联络伙伴，接出通往光门的桥。">
+  <title>云阶 · 鸣石峡谷</title>
+  <link rel="icon" type="image/svg+xml" href="./icon.svg">
+  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./chapters.css">
+  <link rel="stylesheet" href="./canyon.css">
+</head>
+<body class="chapter-canyon" data-chapter="5">
+  <svg class="svg-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+    <symbol id="i-logo" viewBox="0 0 32 32"><path d="m16 3 12 7-12 7L4 10zM4 16l12 7 12-7M4 22l12 7 12-7"/></symbol>
+    <symbol id="i-sound" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4zM15 8a6 6 0 0 1 0 8M18 5a10 10 0 0 1 0 14"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 2 8M3 4v6h6"/></symbol>
+    <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 4 2c-1 .7-1.5 1-1.5 2.5M12 16.5v.2"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-note" viewBox="0 0 24 24"><path d="M9 18V5l11-2v13M9 8l11-2"/><ellipse cx="5.5" cy="18.5" rx="3.5" ry="2.5"/><ellipse cx="16.5" cy="16.5" rx="3.5" ry="2.5"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12C4.7 8 8 6 12 6s7.3 2 10 6c-2.7 4-6 6-10 6s-7.3-2-10-6Z"/><circle cx="12" cy="12" r="2.5"/></symbol>
+    <symbol id="i-undo" viewBox="0 0 24 24"><path d="m9 5-6 5 6 5M3 10h10a7 7 0 0 1 0 14h-2"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="m12 3 2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2Z"/></symbol>
+    <symbol id="i-moss" viewBox="0 0 24 24"><path d="M12 17c-4.4 0-7-3.1-7-8 4.5 0 7 .9 7 5.1C12 8.5 14.5 6 19 5c0 6-2 10-7 12Zm0 0v3"/></symbol>
+    <symbol id="i-horn" viewBox="0 0 24 24"><path d="M6.5 10.5 4 4l6 4m7.5 2.5L20 4l-6 4M5 14c0-3.4 2.6-6 7-6s7 2.6 7 6v4l-3 2H8l-3-2zM9 14v1m6-1v1"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M10 5a2 2 0 1 1 4 0m4 10H6l1.5-2V10a4.5 4.5 0 0 1 9 0v3zM10.2 18a2 2 0 0 0 3.6 0"/></symbol>
+    <symbol id="i-gate" viewBox="0 0 24 24"><path d="M5 21V10a7 7 0 0 1 14 0v11M8 21V10a4 4 0 0 1 8 0v11M3 21h18"/></symbol>
+  </defs></svg>
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="云阶首页"><svg><use href="#i-logo"/></svg><span>云阶<small>CLOUD STEPS</small></span></a>
+    <nav class="view-nav" aria-label="观察方向与取景">
+      <span class="view-label">观察方向</span>
+      <button type="button" data-view="0" aria-pressed="true" title="斜看（Q / E 切换）"><span class="view-index">Ⅰ</span> 斜看</button>
+      <button type="button" data-view="1" aria-pressed="false" title="望谷（Q / E 切换）"><span class="view-index">Ⅱ</span> 望谷</button>
+      <button type="button" data-view="2" aria-pressed="false" title="看高台（Q / E 切换）"><span class="view-index">Ⅲ</span> 看高台</button>
+      <span class="nav-divider" aria-hidden="true"></span>
+      <button id="overview-button" type="button" aria-pressed="false" title="查看整座峡谷（0）"><kbd>0</kbd> 全景</button>
+      <button id="camera-follow" type="button" class="follow-button" aria-pressed="true" title="跟随旅人（F）"><svg><use href="#i-eye"/></svg><span>跟随</span></button>
+    </nav>
+    <div class="top-actions">
+      <div class="chapter-switcher">
+        <button id="chapter-menu-button" class="chapter-toggle" type="button" aria-expanded="false" aria-controls="chapter-menu" aria-label="选择关卡">关卡 <span class="chapter-current">05</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></button>
+        <nav id="chapter-menu" class="chapter-menu" aria-label="选择旅程关卡" hidden>
+          <div class="chapter-menu-heading">选择关卡</div>
+          <a class="chapter-link" href="./index.html" data-chapter-link="1"><span class="chapter-link-number">01</span><span class="chapter-link-copy"><strong>折影之塔</strong><span data-chapter-status>可进入</span></span><small>让远近相接，重组高塔的归路。</small></a>
+          <a class="chapter-link chapter-link-tide" href="./second.html" data-chapter-link="2"><span class="chapter-link-number">02</span><span class="chapter-link-copy"><strong>潮汐回廊</strong><span data-chapter-status>可进入</span></span><small>带上唯一的棱镜，穿过沉浮的回廊。</small></a>
+          <a class="chapter-link chapter-link-star" href="./third.html" data-chapter-link="3"><span class="chapter-link-number">03</span><span class="chapter-link-copy"><strong>倒悬星庭</strong><span data-chapter-status>可进入</span></span><small>沿侧墙和顶面，走向倒悬的光门。</small></a>
+          <a class="chapter-link chapter-link-mirror" href="./fourth.html" data-chapter-link="4"><span class="chapter-link-number">04</span><span class="chapter-link-copy"><strong>留影镜庭</strong><span data-chapter-status>可进入</span></span><small>留下一道影子，换一条出路。</small></a>
+          <a class="chapter-link chapter-link-canyon is-current" href="./fifth.html" data-chapter-link="5" aria-current="page"><span class="chapter-link-number">05</span><span class="chapter-link-copy"><strong>鸣石峡谷</strong><span data-chapter-status>当前关卡</span></span><small>用钟声联络伙伴，接上峡谷的石桥。</small></a>
+          <p id="chapter-progress" class="chapter-menu-foot">已完成 0 / 5 关</p>
+        </nav>
+      </div>
+      <button id="undo-button" class="icon-button" title="撤销上一步（Z）" aria-label="撤销上一步" disabled><svg><use href="#i-undo"/></svg></button>
+      <button id="help-button" class="icon-button" title="玩法与快捷键" aria-label="玩法与快捷键"><svg><use href="#i-help"/></svg></button>
+      <button id="audio-button" class="icon-button" title="音乐与音效" aria-label="音乐与音效" aria-expanded="false" aria-controls="audio-panel"><svg><use href="#i-sound"/></svg></button>
+      <button id="reset-button" class="icon-button" title="重新开始" aria-label="重新开始"><svg><use href="#i-reset"/></svg></button>
+    </div>
+  </header>
+  <main>
+    <div id="scene" role="application" aria-label="鸣石峡谷 3D 场景。点击道路行走，点击怪物标记走近交谈。" tabindex="0"></div>
+    <div id="mechanism-markers" class="mechanism-markers" aria-label="峡谷里的居民与机关"></div>
+    <section id="intro" class="intro" aria-labelledby="game-title">
+      <h1 id="game-title">鸣石<span>峡谷</span></h1>
+      <p class="intro-copy">桥断在两边。<br>这里的居民知道怎样接上。</p>
+      <button id="start-button" class="primary-button" disabled>进入峡谷</button>
+    </section>
+    <aside id="chapter-panel" class="chapter-panel" aria-label="峡谷日志">
+      <h2>鸣石峡谷</h2>
+      <section class="objective" aria-live="polite" aria-atomic="true">
+        <span class="section-label"><i></i> 当前目标</span>
+        <h3 id="objective-title">走近峡谷的居民</h3>
+        <p id="objective-detail">入口的石台边有一只青苔怪。</p>
+      </section>
+      <div class="journal-status" aria-label="伙伴和机关状态">
+        <div class="journal-row"><span class="status-icon"><svg><use href="#i-moss"/></svg></span><span class="status-name">苔团</span><span id="moss-status" class="status-value">在入口</span></div>
+        <div class="journal-row"><span class="status-icon"><svg><use href="#i-horn"/></svg></span><span class="status-name">岩角</span><span id="horn-status" class="status-value">在石台旁</span></div>
+        <div class="journal-row"><span class="status-icon"><svg><use href="#i-gate"/></svg></span><span class="status-name">上层桥</span><span id="gate-status" class="status-value">尚未接通</span></div>
+      </div>
+      <div class="hint-area">
+        <button id="hint-button" class="hint-button" type="button" aria-controls="hint-text" aria-expanded="false"><svg><use href="#i-spark"/></svg> 看一条线索 <span aria-hidden="true">＋</span></button>
+        <p id="hint-text" class="hint-text" role="status" hidden></p>
+      </div>
+    </aside>
+    <aside id="mechanism-panel" class="mechanism-panel" aria-labelledby="mechanism-title" hidden>
+      <div class="mechanism-heading"><span id="interaction-label" class="section-label">峡谷机关</span><button id="mechanism-close" class="small-close" type="button" aria-label="关闭互动面板"><svg><use href="#i-close"/></svg></button></div>
+      <h2 id="mechanism-title"></h2>
+      <p id="mechanism-description" aria-live="polite"></p>
+      <div id="dialogue-questions" class="dialogue-questions" aria-label="提问" hidden></div>
+      <div id="mechanism-options" class="mechanism-options"></div>
+    </aside>
+    <div id="connection-status" class="connection-status"><span></span><span id="connection-text">观察同纹桥口</span></div>
+    <div id="loading" class="loading"><span></span> 正在载入峡谷…</div>
+    <div id="webgl-error" class="webgl-error" hidden>暂时无法打开 3D 画面。请使用支持 WebGL 的电脑浏览器。</div>
+    <div class="controls">
+      <p id="instruction" class="instruction" aria-live="polite">点击道路行走，点击居民标记走近交谈。</p>
+      <div class="control-row">
+        <span class="control-hint"><span class="mouse-dot"></span> 点击道路、人物或机关</span>
+        <span class="control-hint"><span class="keycap">Q</span><span class="keycap">E</span> 观景台换向</span>
+        <span class="control-hint"><span class="keycap">Z</span> 撤销</span>
+      </div>
+    </div>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  </main>
+  <p class="desktop-note">建议使用宽度至少 960 像素的电脑浏览器窗口游玩。</p>
+  <section id="audio-panel" class="audio-panel" aria-label="声音设置" hidden>
+    <div class="panel-heading"><span><svg><use href="#i-note"/></svg> 声音设置</span><button id="audio-close" class="small-close" type="button" aria-label="关闭声音设置"><svg><use href="#i-close"/></svg></button></div>
+    <label class="toggle-row">背景音乐 <input id="music-toggle" type="checkbox" role="switch"><span class="switch-track"></span></label>
+    <label class="toggle-row">交互音效 <input id="sfx-toggle" type="checkbox" role="switch"><span class="switch-track"></span></label>
+    <label class="volume-row" for="volume">音量 <span id="volume-value">55%</span></label><input id="volume" type="range" min="0" max="100" value="55" aria-label="总音量">
+  </section>
+  <dialog id="help-dialog" class="modal help-modal" aria-labelledby="help-title">
+    <button class="dialog-close small-close" data-close="help-dialog" type="button" aria-label="关闭玩法提示"><svg><use href="#i-close"/></svg></button>
+    <h2 id="help-title">如何在峡谷中行走</h2>
+    <ol>
+      <li><b>走近峡谷居民</b><span>点击名字走到对话位置。可以问起峡谷的路，也可以请居民帮你压住踏板。</span></li>
+      <li><b>同纹桥口对齐后通行</b><span>在固定观景台改变观察方向。带同样铜纹的桥头须完整接合，才能跨过接缝。</span></li>
+      <li><b>用钟盘传递信号</b><span>高低两种钟声对应不同踏板。听见铃声后，苔团会沿自己的小路走到对应位置。沿接通的桥走进光门。</span></li>
+    </ol>
+    <p class="modal-note"><kbd>Q</kbd><kbd>E</kbd> 在观景台换向　<kbd>Z</kbd> 撤销<br><kbd>0</kbd> 全景　<kbd>F</kbd> 跟随旅人　滚轮缩放</p>
+    <button class="primary-button" type="button" data-close="help-dialog">继续探索</button>
+  </dialog>
+  <dialog id="win-dialog" class="modal win-modal" aria-labelledby="win-title">
+    <h2 id="win-title">已穿过峡谷光门</h2><p>第五关完成</p>
+    <div class="win-stats"><div><strong id="win-steps">0</strong><span>段路程</span></div><div><strong id="win-actions">0</strong><span>次机关操作</span></div><div><strong id="win-time">—</strong><span>探索时间</span></div></div>
+    <div class="win-buttons has-next"><button id="replay-button" type="button" class="primary-button">重玩第五关</button><a id="return-fourth-link" class="primary-button chapter-next" href="./fourth.html">返回第四关</a><button id="stay-button" class="text-button" type="button">留在峡谷</button></div>
+  </dialog>
+  <noscript><p class="webgl-error">这个游戏需要开启 JavaScript。</p></noscript>
+  <script type="module" src="./fifth-main.js"></script>
+  <script type="module" src="./chapters.js"></script>
+</body>
+</html>

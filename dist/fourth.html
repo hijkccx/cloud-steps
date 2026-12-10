@@ -46,7 +46,8 @@
           <a class="chapter-link chapter-link-tide" href="./second.html" data-chapter-link="2"><span class="chapter-link-number">02</span><span class="chapter-link-copy"><strong>潮汐回廊</strong><span data-chapter-status>可进入</span></span><small>带上唯一的棱镜，穿过沉浮的回廊。</small></a>
           <a class="chapter-link chapter-link-star" href="./third.html" data-chapter-link="3"><span class="chapter-link-number">03</span><span class="chapter-link-copy"><strong>倒悬星庭</strong><span data-chapter-status>可进入</span></span><small>沿侧墙和顶面，走向倒悬的光门。</small></a>
           <a class="chapter-link chapter-link-mirror is-current" href="./fourth.html" data-chapter-link="4" aria-current="page"><span class="chapter-link-number">04</span><span class="chapter-link-copy"><strong>留影镜庭</strong><span data-chapter-status>当前关卡</span></span><small>留下一道影子，换一条出路。</small></a>
-          <p id="chapter-progress" class="chapter-menu-foot">已完成 0 / 4 关</p>
+          <a class="chapter-link chapter-link-canyon" href="./fifth.html" data-chapter-link="5"><span class="chapter-link-number">05</span><span class="chapter-link-copy"><strong>鸣石峡谷</strong><span data-chapter-status>可进入</span></span><small>和峡谷里的伙伴一起接起石桥。</small></a>
+          <p id="chapter-progress" class="chapter-menu-foot">已完成 0 / 5 关</p>
         </nav>
       </div>
       <button id="undo-button" class="icon-button" title="撤销上一步（Z）" aria-label="撤销上一步" disabled><svg><use href="#i-undo"/></svg></button>
@@ -120,7 +121,7 @@
   <dialog id="win-dialog" class="modal win-modal" aria-labelledby="win-title">
     <h2 id="win-title">已穿过镜庭光门</h2><p>第四关完成</p>
     <div class="win-stats"><div><strong id="win-steps">0</strong><span>段路程</span></div><div><strong id="win-actions">0</strong><span>次机关操作</span></div><div><strong id="win-time">—</strong><span>探索时间</span></div></div>
-    <div class="win-buttons has-next"><button id="replay-button" type="button" class="primary-button">重玩第四关</button><a id="return-third-link" class="primary-button chapter-next" href="./third.html">返回第三关</a><button id="stay-button" class="text-button" type="button">留在镜庭</button></div>
+    <div class="win-buttons has-next"><a id="next-level-link" class="primary-button chapter-next" href="./fifth.html">前往第五关</a><button id="replay-button" type="button" class="primary-button">重玩第四关</button><div class="win-secondary"><a id="return-third-link" class="text-button" href="./third.html">返回第三关</a><button id="stay-button" class="text-button" type="button">留在镜庭</button></div></div>
   </dialog>
   <noscript><p class="webgl-error">这个游戏需要开启 JavaScript。</p></noscript>
   <script type="module" src="./fourth-main.js"></script>

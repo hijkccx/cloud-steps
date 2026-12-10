@@ -302,6 +302,14 @@ export class AudioEngine {
         this._tone(180, now, 0.62, 0.037, 420, 'triangle');
         this._tone(360, now + 0.06, 0.55, 0.022, 630);
         break;
+      case 'bell-low':
+        this._tone(196, now, 1.45, 0.095);
+        this._tone(541, now, 0.53, 0.033);
+        break;
+      case 'bell-high':
+        this._tone(392, now, 1.18, 0.082);
+        this._tone(1082, now, 0.37, 0.029);
+        break;
       case 'connect':
         [74, 78, 81].forEach((note, index) => this._piano(note, now + index * 0.09, 0.65, this._sfx, 1.6));
         break;

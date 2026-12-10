@@ -19,6 +19,8 @@
 .chapter-link.chapter-link-tide .chapter-link-number{color:#88a6b1}
 .chapter-link.chapter-link-star .chapter-link-number{color:#a085b7}
 .chapter-link.chapter-link-mirror .chapter-link-number{color:#a48553}
+.chapter-link.chapter-link-canyon .chapter-link-number{color:#b87759}
+.chapter-menu{max-height:calc(100dvh - 92px);overflow-y:auto;overscroll-behavior:contain}
 .chapter-menu-foot{margin:11px 3px 0;padding-top:12px;border-top:1px solid #8ca18b22;color:#9ca791;font-size:8px;letter-spacing:.6px;line-height:1.8}
 .chapter-next{text-decoration:none;justify-content:center}
 .win-buttons.has-next{display:grid;grid-template-columns:1fr 1fr;gap:11px;align-items:stretch;margin-top:24px}
