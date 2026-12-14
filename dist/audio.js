@@ -182,7 +182,18 @@ export class AudioEngine {
       if (time > now + 0.22) break;
       if (time >= now - 0.08 && this._settings.musicEnabled) {
         const at = Math.max(time, now + 0.005);
-        if (event.kind === 'pad') this._pad(event.notes, at);
+        if (event.kind === 'pad') {
+          this._pad(this.clockEra ? event.notes.map(n=>n-12) : event.notes, at);
+          if (this.clockEra===0) {
+            this._piano(event.notes[1]+36,at+.65,.13,this._music,1.1);
+            this._tone(1540,at+1.15,.14,.012,2460,'sine',this._music);
+            this._tone(2260,at+1.34,.18,.009,1660,'sine',this._music);
+          } else if (this.clockEra===1) {
+            this._tone(147,at,2.8,.061,147,'sine',this._music);
+            for(let i=0;i<4;i++)this._tone(i%2?660:430,at+.5+i,.071,.016,125,'triangle',this._music);
+          }
+        }
+        else if(this.clockEra===1)this._piano(event.note-12,at,event.strength*.63,this._music,4.6);
         else this._piano(event.note, at, event.strength);
       }
       this._eventIndex++;
@@ -270,7 +281,7 @@ export class AudioEngine {
     this._voice(sources, [envelope, filter, send]);
   }
 
-  _tone(hz, at, duration, strength, endHz = hz, shape = 'sine') {
+  _tone(hz, at, duration, strength, endHz = hz, shape = 'sine', bus = this._sfx) {
     const ctx = this._ctx;
     const oscillator = ctx.createOscillator();
     oscillator.type = shape;
@@ -281,7 +292,7 @@ export class AudioEngine {
     envelope.gain.linearRampToValueAtTime(strength, at + Math.min(0.025, duration * 0.2));
     envelope.gain.exponentialRampToValueAtTime(0.0001, at + duration);
     oscillator.connect(envelope);
-    const send = this._output(envelope, this._sfx, 0.18);
+    const send = this._output(envelope, bus, 0.18);
     oscillator.start(at);
     oscillator.stop(at + duration + 0.03);
     this._voice([oscillator], [envelope, send]);

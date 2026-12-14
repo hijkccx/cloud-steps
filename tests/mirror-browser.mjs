@@ -88,7 +88,7 @@ try {
     await ready();
     check('第三关胜利界面有下一关链接', await page.locator('#next-level-link').getAttribute('href') === './fourth.html');
     await page.locator('#chapter-menu-button').click();
-    check('旧存档入口也显示五关', (await page.locator('#chapter-progress').textContent()).includes('/ 5'));
+    check('旧存档入口也显示六关', (await page.locator('#chapter-progress').textContent()).includes('/ 6'));
     await page.locator('[data-chapter-link="4"]').click();
     await page.waitForURL('**/fourth.html');
     await ready();

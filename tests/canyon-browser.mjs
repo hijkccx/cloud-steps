@@ -119,7 +119,7 @@ try {
     await ready();
     check('第四关胜利页面含可用的下一关链接', await page.locator('#next-level-link').getAttribute('href') === './fifth.html');
     await page.locator('#chapter-menu-button').click();
-    check('公开关卡菜单包含五关', await page.locator('[data-chapter-link]').count() === 5);
+    check('公开关卡菜单包含六关', await page.locator('[data-chapter-link]').count() === 6);
     await page.locator('[data-chapter-link="5"]').click();
     await page.waitForURL('**/fifth.html');
     await ready();

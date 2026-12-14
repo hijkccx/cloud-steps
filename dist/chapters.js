@@ -1,5 +1,5 @@
 const STORAGE_KEY = 'cloudsteps-progress-v1';
-const chapterNumbers = [1, 2, 3, 4, 5];
+const chapterNumbers = [1, 2, 3, 4, 5, 6];
 const requestedChapter = Number(document.body.dataset.chapter);
 const currentChapter = chapterNumbers.includes(requestedChapter) ? requestedChapter : 1;
 const toggle = document.getElementById('chapter-menu-button');

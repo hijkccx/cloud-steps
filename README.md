@@ -12,7 +12,9 @@
 
 第五关 <https://cloud-steps-garden.chenchuanxin2024.chatgpt.site/fifth>
 
-顶部的“关卡”菜单可直接选择任意一关。前四关通关后可前往下一关。完成标记保存在当前浏览器，浏览器拒绝存储时仍可正常进入和游玩。
+第六关 <https://cloud-steps-garden.chenchuanxin2024.chatgpt.site/sixth>
+
+顶部的“关卡”菜单可直接选择任意一关。前五关通关后可前往下一关。完成标记保存在当前浏览器，浏览器拒绝存储时仍可正常进入和游玩。
 
 ## 操作
 
@@ -56,11 +58,19 @@ A、B 两座潮台由配重链连接：低潮 A 在下层、B 在上层；平潮
 
 回声塔的去路和回程使用不同的桥。塔上的配重控制回程桥，苔团换位会改变去路和回程的可用状态。回到主路后，两位伙伴还需为终桥各撑住一端。桥口在指定视角下对齐后，旅人实际走入峡谷光门才算通关。
 
+## 第六关机关
+
+「逆时钟城」有过去和未来两个时代。点击金色地名或相连的道路前往平台，再用左侧面板交谈和操作。可以用“预览”查看另一个时代，当地的钟亮起后才能真正穿越。小砾会沿平桥跟随旅人，切换时间时留在当地。成年后的岩守能在不同庭院帮忙搭桥、挡住齿轮或压住重闸。
+
+钟楼上下层的旋桥反向转动。水车启动后，未来的回旋梯升起。发条上紧前，如果下桥朝着南岸，从下层登楼会顺势带着双桥转半圈。光门需要三钟、水车、重闸、西轮、修剪过的树根、移开的视线以及正确的桥位和视角。
+
+点“提示”可以依次查看线索、位置和具体动作。提示根据当前状态计算，走错路也能用。按 Z 撤销，滚轮缩放，点击“全景”复原。每次到达平台或操作完成时，本关记录会自动存到当前浏览器的 `cloudsteps-clock-v1`。重新开始会清除途中进度，保留通关标记。
+
 ## 开发与部署
 
 本地运行 `node server.mjs`，打开 <http://127.0.0.1:4173/>，然后使用关卡菜单。也可直接打开 `/second.html`、`/third.html`、`/fourth.html` 或 `/fifth.html`。
 
-上次导出的 Cloudflare 部署包为 `云阶-三关进阶版-Cloudflare-Pages.zip`，包含前三关、中文部署说明及 Three.js MIT 许可证。第四关和第五关可以通过公开网页进入。
+上次导出的 Cloudflare 部署包为 `云阶-三关进阶版-Cloudflare-Pages.zip`，包含前三关、中文部署说明及 Three.js MIT 许可证。第四至六关可以通过公开网页进入。
 
 主要源码：
 
@@ -69,6 +79,7 @@ A、B 两座潮台由配重链连接：低潮 A 在下层、B 在上层；平潮
 - `dist/third-main.js`、`star-state.js`、`star-scene.js`：第三关。
 - `dist/fourth-main.js`、`mirror-state.js`、`mirror-scene.js`：第四关。
 - `dist/fifth-main.js`、`canyon-state.js`、`canyon-scene.js`：第五关。
+- 第六关使用 `dist/sixth-main.js`、`clock-state.js`、`clock-solve.js`、`clock-layout.js` 和 `clock-scene.js`。
 - `dist/scene-kit.js`：第二关生产场景与几何验证共用的构建器及旅人模型。
 - `dist/chapters.js`、`chapters.css`：关卡导航、完成标记和第二关界面配色。
 - `scripts/export-cloudflare.mjs`：递归收集三页依赖并导出部署包。

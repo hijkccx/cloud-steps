@@ -180,7 +180,7 @@ async function checkDesktop(width, height) {
         bounds.right <= innerWidth + .1 && bounds.bottom <= innerHeight + .1;
     }) && document.documentElement.scrollWidth === innerWidth && document.documentElement.scrollHeight === innerHeight
   ));
-  check(width + ' 关卡菜单显示五关', await page.locator('[data-chapter-link]').count() === 5);
+  check(width + ' 关卡菜单显示六关', await page.locator('[data-chapter-link]').count() === 6);
   await context.close();
 }
 
