@@ -71,8 +71,6 @@ A、B 两座潮台由配重链连接：低潮 A 在下层、B 在上层；平潮
 
 GitHub Pages 通过 [发布工作流](.github/workflows/pages.yml) 部署 `dist/`。向 `main` 推送游戏文件或发布工作流的更新时会自动部署，也可以在 GitHub Actions 中手动运行。
 
-上次导出的 Cloudflare 部署包为 `云阶-三关进阶版-Cloudflare-Pages.zip`，包含前三关、中文部署说明及 Three.js MIT 许可证。第四至六关可以通过公开网页进入。
-
 主要源码：
 
 - `dist/main.js`、`tower-layout.js`、`tower-state.js`、`tower-scene.js`：第一关。
@@ -86,7 +84,6 @@ GitHub Pages 通过 [发布工作流](.github/workflows/pages.yml) 部署 `dist/
 - `scripts/export-cloudflare.mjs`：递归收集三页依赖并导出部署包。
 
 检查命令：
-
     npm test
     npm run test:geometry
     npm run test:browser
