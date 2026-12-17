@@ -1,18 +1,17 @@
 # 云阶
 
-电脑浏览器中的原创 3D 空间解谜游戏。第一关「折影之塔」有双层反向旋桥和石像供能。第二关「潮汐回廊」需要操作对重潮台，带着同一枚棱镜往返两道闸门。第三关「倒悬星庭」可以在地面、侧墙和天花板上行走，并把走过的墙板翻成通往星门的桥。第四关「留影镜庭」只有一道影子，玩家要交接日月踏板，再利用同一座镜桥为自己接出新的路线。
+《云阶》是一款在电脑浏览器中游玩的原创 3D 空间解谜游戏。转动桥梁，改变视角，让看似相隔很远的道路在眼前相接。六关均可直接进入。
 
-公开试玩 <https://cloud-steps-garden.chenchuanxin2024.chatgpt.site/>
+[**在线试玩 · 从第一关开始**](https://hijkccx.github.io/cloud-steps/)
 
-第二关 <https://cloud-steps-garden.chenchuanxin2024.chatgpt.site/second>
-
-第三关 <https://cloud-steps-garden.chenchuanxin2024.chatgpt.site/third>
-
-第四关 <https://cloud-steps-garden.chenchuanxin2024.chatgpt.site/fourth>
-
-第五关 <https://cloud-steps-garden.chenchuanxin2024.chatgpt.site/fifth>
-
-第六关 <https://cloud-steps-garden.chenchuanxin2024.chatgpt.site/sixth>
+| 关卡 | 玩法 |
+| --- | --- |
+| [第一关 · 折影之塔](https://hijkccx.github.io/cloud-steps/) | 借助石像和双层反向旋桥登塔。 |
+| [第二关 · 潮汐回廊](https://hijkccx.github.io/cloud-steps/second.html) | 带着唯一的棱镜往返两道闸门。 |
+| [第三关 · 倒悬星庭](https://hijkccx.github.io/cloud-steps/third.html) | 沿墙面行走，把脚下的墙板翻成桥。 |
+| [第四关 · 留影镜庭](https://hijkccx.github.io/cloud-steps/fourth.html) | 用一道影子交接日月踏板，重排镜桥。 |
+| [第五关 · 鸣石峡谷](https://hijkccx.github.io/cloud-steps/fifth.html) | 用钟声联络伙伴，为回程留出一条路。 |
+| [第六关 · 逆时钟城](https://hijkccx.github.io/cloud-steps/sixth.html) | 穿梭于两个时代，与石兽一起重启钟城。 |
 
 顶部的“关卡”菜单可直接选择任意一关。前五关通关后可前往下一关。完成标记保存在当前浏览器，浏览器拒绝存储时仍可正常进入和游玩。
 
@@ -68,7 +67,9 @@ A、B 两座潮台由配重链连接：低潮 A 在下层、B 在上层；平潮
 
 ## 开发与部署
 
-本地运行 `node server.mjs`，打开 <http://127.0.0.1:4173/>，然后使用关卡菜单。也可直接打开 `/second.html`、`/third.html`、`/fourth.html` 或 `/fifth.html`。
+本地运行 `node server.mjs`，打开 <http://127.0.0.1:4173/>，然后使用关卡菜单。
+
+GitHub Pages 通过 [发布工作流](.github/workflows/pages.yml) 部署 `dist/`。向 `main` 推送游戏文件或发布工作流的更新时会自动部署，也可以在 GitHub Actions 中手动运行。
 
 上次导出的 Cloudflare 部署包为 `云阶-三关进阶版-Cloudflare-Pages.zip`，包含前三关、中文部署说明及 Three.js MIT 许可证。第四至六关可以通过公开网页进入。
 
