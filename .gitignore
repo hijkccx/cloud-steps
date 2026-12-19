@@ -1,6 +1,11 @@
+# Dependencies
 node_modules/
+
+# Local hosting settings and runtime files
 /.openai/
 .sites-runtime/
+
+# Test results and exports
 qa/
 outputs/
 *.tar.gz
